@@ -1,0 +1,54 @@
+{
+  "name": "dsh-scroll-response",
+  "version": "0.6.5",
+  "description": "Two scroll modes (back-to-start / Qwen-style pin-and-follow), smooth animated scrolling with adjustable duration, a macOS-27-style liquid-glass jump-to-bottom arrow and turn-rail card (question + answer headings) with clickable, adjustable-speed glides, a forced text-colour option, and hover previews for unloaded turns. Its own page in Settings with enable switches.",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings-general",
+        "@deepseek-ai/dsh-client-ui-chat"
+      ],
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "client-plugin",
+    "web-ui",
+    "scroll",
+    "answer"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0-rc.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yeziwen1017/dsh-scroll-response.git"
+  }
+}

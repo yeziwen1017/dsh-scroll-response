@@ -1,0 +1,44 @@
+![The answer's first line pinned to the top of the chat viewport, beside a liquid-glass one-click jump-to-bottom arrow](preview.svg)
+
+# Scroll response
+
+No more chasing the tail. When a turn finishes, the transcript glides back so that answer's first line sits at the top of the viewport — read from the start instead of scrolling up a screen.
+
+## Two scroll modes
+
+- **Back to start**: if you were already at the bottom waiting, the finished answer glides back to its first paragraph.
+- **Qwen mode**: during streaming the answer's start is pinned to the top; the arrow appears only when content overflows. Click it to glide to the bottom, and if streaming is still running, control is handed back to DSH to keep following.
+
+The landing spot can be the answer start or the current question; long questions auto-adjust so the question's end and the answer's start are both visible. Failed turns (out of credits, interrupted, etc.) are left untouched.
+
+## A breathing arrow
+
+The jump-to-bottom button and the timeline card become a macOS-27-style liquid-glass lens: an SVG `feDisplacementMap` builds a rounded-rect displacement field sized to the element, so the rim genuinely bends the content behind it — real refraction, not just blur — on top of boosted saturation and a Fresnel rim that is brighter on the top/left flanks. The filter order is blur first, displacement second: written the other way round the displacement hits a sharp backdrop and the following blur smears the bend away, leaving plain frost. There is also a sheen that sweeps across on hover, a glow that blooms from the cursor on press, and a two-colour focus ring. The entrance can be rise-and-fade or fade-in-place, each with its own duration slider along with the glide duration.
+
+| Dark | Light |
+| --- | --- |
+| ![](arrow-glass-dark.png) | ![](arrow-glass-light.png) |
+
+## Timeline outline card
+
+A separate switch. Turn it on and hovering one of the right-hand timeline's turn marks pops up a card: the **top** is the question you sent that turn (clamped to two lines, ending in `...`); **below** are the answer's section headings (H1–H6, indented by level), falling back to paragraph openings when there are no headings — single line, ending in `...`. The question and every entry are clickable and glide to their position with an adjustable speed (the "outline glide duration" slider, 0–1200ms, leftmost = instant). Keep the cursor on the card to click several in a row; it fades out when you move away.
+
+![Timeline outline card in dark theme](outline-dark.png)
+
+![Timeline outline card in light theme](outline-light.png)
+
+### The leading mark on each row
+
+The mark is **one of three, mutually exclusive**, decided by that turn's answer body:
+
+- **`H2` / `H3` …**: the answer contains Markdown headings. The mark is the heading level (`H` + level number), not a sequence number; indentation grows with the level.
+- **`·` dot**: the answer has no headings at all, so it falls back to paragraph openings (`p` / `li` / a direct child `div` of the response), at most 12.
+- **No mark**: the top row is your question for that turn; it never carries a prefix.
+
+The decision is made in `headingsForTurn()` / `answerEntries()`: if there are headings, **only** headings are returned (`if (headings.length) return headings;`), never mixed with paragraphs — so a single card is either all `H` marks or all dots, and the difference only appears between turns. If the heading text itself contains "1." or "①", that is the answer's own Markdown; the plugin only adds `H` + the level number. Older unloaded turns show the timeline preview text (with a dot).
+
+**Older turns are no longer blank**: DSH only mounts turns inside the loaded history window, so hovering an older one used to show an empty card. It now reads that turn's question/answer preview from the rail mark and shows it; clicking an entry first makes DSH page that history in, then glides to the position.
+
+The card can be frosted or liquid glass (the same macOS-27-style optics as the arrow). If the liquid-glass lens is hard to read, set "text colour" to light or dark (auto follows the theme by default) — the plugin adds an all-direction text halo so it stays legible at any opacity, and selected text keeps a matching halo and highlight. An opacity slider is there too. Switching it off fully restores DSH's native timeline tooltip.
+
+All settings live in the standalone Settings → Scroll response page; turning the switches off restores DSH's default behaviour.

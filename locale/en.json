@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Scroll response",
+    "description": "Two scroll modes: Back to start (glide back to the answer's start when done) and Qwen mode (pin the start during streaming, then click the arrow to glide to the bottom and resume following). Land on the answer start or this question (long questions auto-adjust). Failed turns are left untouched. The jump-to-bottom arrow uses macOS-27-style liquid glass, with a choice of rise-and-fade or fade-in-place entrance, each with its own adjustable duration slider along with the glide duration. A separate switch turns the right-hand turn-rail tooltip into a frosted or liquid-glass card whose top row is this turn's question (two-line clamp) and whose body lists the answer's section headings or paragraph openings (single line, ellipsis); all clickable with an adjustable-speed glide. Unloaded older turns show a hover preview and click to page their history in. Liquid glass has an opacity slider and a text-colour choice (auto / light / dark), and selected text keeps a strong halo. Its own Settings page has the enable switches; turning them off restores DSH default behaviour.",
+    "detail": "docs/DETAIL.md"
+  }
+}

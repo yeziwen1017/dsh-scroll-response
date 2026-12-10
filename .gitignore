@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+*.bak*
+*.zip
+.DS_Store
+.gh_token

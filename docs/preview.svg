@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#cfe0ff" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="pane" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3fa"/>
+      <stop offset="1" stop-color="#dbe4f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" rx="20" fill="#aab8cc"/>
+
+  <!-- chat pane -->
+  <rect x="60" y="26" width="520" height="248" rx="16" fill="url(#pane)" stroke="#8fa2bb" stroke-width="2"/>
+  <rect x="60" y="26" width="520" height="30" rx="16" fill="#7d90aa"/>
+  <rect x="60" y="44" width="520" height="12" fill="#7d90aa"/>
+  <circle cx="84" cy="41" r="5" fill="#dbe4f1"/>
+  <circle cx="102" cy="41" r="5" fill="#dbe4f1"/>
+  <circle cx="120" cy="41" r="5" fill="#dbe4f1"/>
+
+  <!-- answer pinned to top of viewport -->
+  <rect x="88" y="74" width="300" height="9" rx="4.5" fill="#3f5f96"/>
+  <rect x="88" y="92" width="380" height="7" rx="3.5" fill="#8497b2"/>
+  <rect x="88" y="108" width="352" height="7" rx="3.5" fill="#8497b2"/>
+  <rect x="88" y="124" width="396" height="7" rx="3.5" fill="#8497b2"/>
+  <rect x="88" y="140" width="300" height="7" rx="3.5" fill="#8497b2"/>
+  <rect x="88" y="156" width="368" height="7" rx="3.5" fill="#8497b2"/>
+  <rect x="88" y="172" width="260" height="7" rx="3.5" fill="#8497b2"/>
+  <rect x="88" y="196" width="330" height="7" rx="3.5" fill="#9fb0c8"/>
+  <rect x="88" y="212" width="380" height="7" rx="3.5" fill="#9fb0c8"/>
+  <rect x="88" y="228" width="220" height="7" rx="3.5" fill="#9fb0c8"/>
+
+  <!-- top marker showing answer start aligned to viewport top -->
+  <path d="M76 74h6m-3-4v8" stroke="#2c6bd6" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- liquid-glass jump-to-bottom arrow -->
+  <circle cx="524" cy="230" r="26" fill="url(#glass)" stroke="#ffffff" stroke-width="2"/>
+  <path d="M524 220v18m-7-7 7 7 7-7" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

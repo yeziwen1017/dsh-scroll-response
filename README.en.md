@@ -1,0 +1,114 @@
+# Scroll Response (dsh-scroll-response)
+
+[简体中文](README.md) | English
+
+[![npm](https://img.shields.io/npm/v/dsh-scroll-response)](https://www.npmjs.com/package/dsh-scroll-response)
+![license](https://img.shields.io/badge/license-MIT-blue)
+[![dsh](https://img.shields.io/badge/dsh-%E2%89%A50.2.0--rc.2-4b8dff)](https://github.com/deepseek-ai/deepseek-harness)
+[![stars](https://img.shields.io/github/stars/yeziwen1017/dsh-scroll-response?style=flat&label=stars)](https://github.com/yeziwen1017/dsh-scroll-response/stargazers)
+
+**Make DSH's scrolling go from "instant jumps" to "smooth and fluid" — most noticeable on high-refresh-rate displays.**
+
+The character-by-character stutter of streaming output, the "snap" to the bottom when an answer ends, and the instant flash of jumps are all replaced with frame-by-frame smooth animation. Animation runs on `requestAnimationFrame`, so on 120Hz / 144Hz displays the smoothness difference is especially clear. On top of that, scroll landing positions are rearranged (return to the answer's start when done), and the arrow and timeline are made better-looking and easier to use.
+
+![Answer's first line pinned to the top of the viewport, with a liquid-glass jump arrow beside it](docs/preview.svg)
+
+## Installation
+
+Requires DSH (≥ 0.2.0-rc.2) installed and the Web GUI successfully started at least once. Install from the plugin market:
+
+```bash
+dsh plugin --profile web add dsh-scroll-response
+```
+
+Local directory install (as a bundle; `package.json` declares `dsh.bundle.patch`, which the plugin manager takes over — do not manually edit the profile's `package.json` / `cordis.patch.yml`):
+
+```bash
+plugin_manager install_bundle  target = <absolute path to this directory>
+```
+
+**Refresh the Web page** after installing to take effect. Settings entry: **Settings panel → Scroll Response** (a dedicated page alongside "General"). Uninstall: remove `dsh-scroll-response` from the profile's `dsh.profile.bundles`, or use the plugin manager.
+
+## What it changes
+
+Centered on "smoother scrolling", it reworks several rough spots in DSH's native scrolling one by one. Each can be toggled independently; turning one off restores DSH's default behaviour.
+
+- **Streaming tail follow: one-step jumps → continuous rise (Streaming Smooth Follow · new)** — Natively, the scroll position is written once each time content grows a bit, jumping tens of pixels at a time; with this on, jumps are flattened into a frame-by-frame continuous rise, doubling the frame count on high-refresh displays where the difference is most obvious. Only visual displacement changes, never the real scroll position, so manual scrolling and history paging are unaffected. Mutually exclusive with Qianwen mode — choose one.
+- **Answer end: pinned to bottom → smooth return to answer start (core)** — Natively an answer ends at the bottom and long answers need a big manual scroll up; with this on, when you wait at the bottom, the answer smoothly scrolls back to its first line as soon as it ends, so you read from the top. Landing point can be "Answer start" or "Your question"; an overly long question auto-adjusts so both are visible.
+- **Scroll rhythm: follow or stay at the top, your choice (two modes)** — "Pin to start": follow normally while generating, then smoothly return to the start when done; "Qianwen mode": pin the answer's start to the top while streaming, show the arrow only when content overflows, click it to smoothly scroll to the bottom and, if generation isn't finished, hand control back to DSH to keep following.
+- **Jump-to-bottom arrow: hard-pop button → liquid glass + smooth appearance** — The native arrow pops in and out abruptly; reworked into a translucent lens with frame-by-frame appearance animation (float up or fade out), with adjustable duration and post-click scroll speed; the higher the opacity, the deeper the glass in dark theme and the whiter it goes in light theme. If you dislike the glass look, switch to frosted glass or a near-native plain style.
+- **Timeline navigation: plain text hint → clickable glass card** — Hover a turn's mark on the right-hand timeline to open a card with that turn's question on top and the answer's section headings below; click one to smoothly glide there; older unloaded turns show a preview and clicking pages in that history first. Switchable between frosted and liquid glass, with adjustable opacity and text colour.
+
+**Boundary**: take-over only happens when you were "at the bottom" to begin with; scrolling up through history will never yank you back to the bottom when an answer ends, and failed turns do nothing. All switches live on the dedicated "Settings → Scroll Response" page.
+
+## Design tradeoffs
+
+There are already many plugins that make DSH scrolling "smooth". Compared with them, this plugin's "Streaming Smooth Follow" deliberately takes a lightweight path: **minimum intrusion for most of the smoothness — no take-over of the scroll state machine, no rewriting of scroll positions, no take-over of message rendering, and no competing with other plugins for the same role.**
+
+The plugin only cancels out jumps with reverse visual displacement at the paint layer; DSH's state machine, follow intent, anchors and history paging all stay exactly as they are. Turning smooth follow into a full physics-spring engine would just make it another homogeneous smooth-stream, adding conflict risk and maintenance cost for nothing. The tradeoff is that it is mutually exclusive with "Qianwen mode" — the two have opposite demands on the tail during the same streaming output (smooth follow needs DSH to keep following, Qianwen mode needs DSH to stop). For an add-on feature, this is a lower-cost trade for most of the experience gain, without adding complexity for the last bit.
+
+## Settings
+
+The "Scroll Response" section of the settings panel; changes take effect immediately and persist:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Master switch `enabled` | On | Turn off to instantly restore DSH's native scrolling and arrow |
+| Scroll mode `mode` | Pin to start | Pin to start / Qianwen mode (pins the start while streaming) |
+| Landing point `target` | Answer start | Answer start / This turn's question (auto-adjusted for long questions) |
+| Arrow style `style` | Liquid glass | Liquid glass / Frosted glass / Plain |
+| Appearance animation `anim` | Move & fade | Move & fade / Fade in place |
+| Move animation duration `moveMs` | 220 ms | 60–1200 ms (step 40) |
+| Fade animation duration `fadeMs` | 180 ms | 60–1200 ms (step 40) |
+| Arrow scroll duration `returnMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
+| Streaming smooth follow `smooth` | Off | Independent switch, mutually exclusive with Qianwen mode |
+| Smooth duration `smoothMs` | 140 ms | 60–400 ms (step 20) |
+| Timeline outline card `outline` | Off | Independent switch |
+| Card style `outlineStyle` | Frosted glass | Frosted glass / Liquid glass |
+| Card opacity `outlineAlpha` | 22% | 5–80% |
+| Outline scroll duration `outlineScrollMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
+| Card text colour `outlineTextColor` | Auto | Auto / White / Dark |
+
+Settings are stored in `localStorage` under `dsh-scroll-response.config`, with missing fields auto-filled by defaults; the UI follows DSH's display language (中文 / English).
+
+## Timeline outline card
+
+The turn's question on top, the answer's section headings below — click any row to glide there.
+
+![Timeline outline card in dark theme: the question on top, H2/H3 heading rows below](docs/outline-dark.png)
+
+Equally readable in light theme:
+
+![Timeline outline card in light theme: with no headings it falls back to paragraph openings marked with a dot](docs/outline-light.png)
+
+### Where the leading marks come from
+
+The small mark in front of each row is **one of three, mutually exclusive**, decided by that turn's answer body:
+
+| Mark | When it appears |
+| --- | --- |
+| `H2` / `H3` … | The answer **contains Markdown headings**. The mark is the heading level (`H` + level number), not a sequence number. |
+| `·` dot | The answer **has no headings at all**, so it falls back to paragraph openings — the first line of each paragraph, at most 12. |
+| No mark | The top row is **your question for that turn**; it never carries a prefix. |
+
+Because "if there are headings, list only headings and never mix in paragraphs", a single card is either all `H2`-style marks or all dots — the difference is between turns, not within one card. If the heading text itself contains "1." or "①", that is the answer's own Markdown; the plugin only adds `H` + the level number. Older unloaded turns show the timeline's preview text (with a dot); clicking pages that history in first, then jumps.
+
+**Arrow materials**: frosted glass is even, soft and understated; liquid glass genuinely refracts the content behind it, with a rim highlight that is brighter on top and a faint chromatic fringe along the bevelled edge. One button recolours itself per theme — the higher the opacity, the deeper it goes in dark theme and the whiter in light theme.
+
+| Dark | Light |
+| --- | --- |
+| ![](docs/arrow-glass-dark.png) | ![](docs/arrow-glass-light.png) |
+
+**Full settings page** (dark theme, every option):
+
+<img src="docs/settings-full-dark.jpg" alt="Full Scroll Response settings page screenshot" width="420">
+
+For illustrated details see [Chinese detail](docs/DETAIL.zh.md) / [English detail](docs/DETAIL.md).
+
+## Known limitations / Compatibility
+
+- Requires DSH ≥ 0.2.0-rc.2; depends on the chat view's `data-chat-*` DOM contract, which will break if DSH renames those attributes in an upgrade (the arrow matches by class-name substring, so it is more resilient).
+- Liquid glass has a high `backdrop-filter` cost on some machines and may look blurred or drop frames: switch to "Frosted glass" or "Plain".
+- If text is hard to read on the lens: set the card's "Text colour" to white or dark; the plugin adds a text shadow automatically to keep contrast.
+- "Streaming smooth follow" and "Qianwen mode" are mutually exclusive (the two have opposite demands on the tail during the same streaming output: one needs DSH to keep following, the other needs DSH to stop); when installed alongside similar smooth-scroll plugins they may both animate the page during streaming, so choose one.
+- Respects `prefers-reduced-motion`: animations turn off automatically when the system's reduce-motion setting is on.
