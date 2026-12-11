@@ -1,6 +1,6 @@
 {
   "name": "dsh-scroll-response",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "description": "Two scroll modes (back-to-start / Qwen-style pin-and-follow), smooth animated scrolling with adjustable duration, a macOS-27-style liquid-glass jump-to-bottom arrow and turn-rail card (question + answer headings) with clickable, adjustable-speed glides, a forced text-colour option, and hover previews for unloaded turns. Its own page in Settings with enable switches.",
   "type": "module",
   "main": "lib/index.js",
