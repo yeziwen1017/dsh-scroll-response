@@ -1,4 +1,4 @@
-![The answer's first line pinned to the top of the chat viewport, beside a liquid-glass one-click jump-to-bottom arrow](preview.svg)
+![The timeline outline card: the turn's question on top, the answer's section headings listed below it by H2/H3 level and clickable to jump; the liquid-glass one-click jump-to-bottom arrow sits at bottom right](preview.jpg)
 
 # Scroll response
 

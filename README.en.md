@@ -11,7 +11,7 @@
 
 The character-by-character stutter of streaming output, the "snap" to the bottom when an answer ends, and the instant flash of jumps are all replaced with frame-by-frame smooth animation. Animation runs on `requestAnimationFrame`, so on 120Hz / 144Hz displays the smoothness difference is especially clear. On top of that, scroll landing positions are rearranged (return to the answer's start when done), and the arrow and timeline are made better-looking and easier to use.
 
-![Answer's first line pinned to the top of the viewport, with a liquid-glass jump arrow beside it](docs/preview.svg)
+![The outline card listing the question and its H2/H3 headings, with the liquid-glass jump arrow at bottom right](docs/preview.jpg)
 
 ## Installation
 
@@ -62,7 +62,7 @@ The "Scroll Response" section of the settings panel; changes take effect immedia
 | Fade animation duration `fadeMs` | 180 ms | 60–1200 ms (step 40) |
 | Arrow scroll duration `returnMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
 | Streaming smooth follow `smooth` | Off | Independent switch, mutually exclusive with Qianwen mode |
-| Smooth duration `smoothMs` | 140 ms | 60–400 ms (step 20) |
+| Smooth duration `smoothMs` | 140 ms | 60–800 ms (step 20) |
 | Timeline outline card `outline` | Off | Independent switch |
 | Card style `outlineStyle` | Frosted glass | Frosted glass / Liquid glass |
 | Card opacity `outlineAlpha` | 22% | 5–80% |
