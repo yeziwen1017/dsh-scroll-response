@@ -1,0 +1,118 @@
+# dsh-scroll-response 更新发布流程
+
+> 面向维护者：每次改完代码要发新版本时按本文走。
+> 核心前提：**npm 发布和插件市场收录是两条独立的线**，缺一不可，别混为一谈。
+
+## 关键认知（先看这个）
+
+| 目标 | 走哪条路 | npm 有没有用 |
+|---|---|---|
+| 发 npm 包 | `npm stage publish` → 网页 Approve | 这就是 npm 线本身 |
+| 插件市场收录 / 更新 | GitHub 源码仓库 + awesome 精选列表 PR | **没用**，市场不读 npm |
+
+- 市场（dshmarket）的列表来自社区精选列表 `awesome-dsh-plugin`，**不来自 npm**。
+- 插件升级：把源码 push 到 GitHub → 市场里点「更新」即可，**不用发 npm**。
+- npm 包只是备用（给无法从源码安装的场景做 GitHub Release 附件），正常收录不需要它。
+- 所以一次完整发版 = ①发 npm 包 + ②更新 GitHub 源码（市场线）。两条线都要动。
+
+## 设置页版本戳（BUILD）与真实版本保持同步
+
+- 设置页显示的版本号来自 `lib/client.js` 里的 `const BUILD = "..."` 字面量，**不是**
+  `package.json.version`。原因：`client.js` 跑在 DSH 浏览器的自定义 module loader 里，
+  运行时读不到 `package.json`，只能显示硬编码常量。
+- 历史遗留：作者发 0.6.5/0.6.6/0.6.7 时都忘了改这个常量，导致设置页一直显示 `0.6.4`。
+- 已修复为自动同步：`scripts/sync-version.mjs` 会把 BUILD 字面量从
+  `package.json.version` 重写。触发方式两种：
+  1. `npm pack` 时由 `prepack` 钩子自动运行（npm 线）——不用手动做。
+  2. GitHub 线不走 npm pack，push 前**手动跑一次** `npm run sync-version`（或
+     `node scripts/sync-version.mjs`），确认 `lib/client.js` 的 BUILD 已是新版本。
+- 同步脚本本身要一起提交到 GitHub（`scripts/sync-version.mjs`），否则别人 clone 后
+  `npm pack` 会因 `prepack` 找不到脚本而失败。脚本不在 `files` 字段里，不会进 tgz，属正常。
+- 校验：改完版本跑一次脚本后，`grep 'const BUILD' lib/client.js` 应等于 `package.json.version`。
+
+## 环境准备（本机踩过的坑）
+
+- npm 本机是 **10.9.3，不支持 `npm stage`**（要 v11+）。用 `npx npm@11` 绕过：
+  ```
+  export PATH="/Users/yeziwen/.qwenworkcn/bin/node/bin:$PATH"
+  npx --yes --cache /tmp/dsh-npm-cache-066 npm@11 <命令>
+  ```
+- `~/.npmrc` / `~/.npm` 有 root 遗留文件，直接 `npm pack` / `npm publish` 会报 EPERM。
+  一律用隔离路径：
+  ```
+  --userconfig /tmp/dsh-npmrc-066 --cache /tmp/dsh-npm-cache-066
+  ```
+- npm 登录用 web 方式（本地无凭证）：
+  `npm login --auth-type web --registry=https://registry.npmjs.org/ --userconfig /tmp/dsh-npmrc-066 --cache /tmp/dsh-npm-cache-066`
+  → 会给出授权 URL，**必须在主人自己的浏览器完成**（agent 的托管窗口用不了 Touch ID / 安全密钥）。
+
+## 线路 A：发 npm 包
+
+1. 升版本：改 `package.json` 的 `version`（先备份 `package.json.bak-pre-066` 这种习惯保留）。
+   `prepack` 会在打包时自动把 `lib/client.js` 的 BUILD 同步成这个版本，无需手动改 BUILD。
+2. 打包：
+   ```
+   npm pack --cache /tmp/dsh-npm-cache-066 --pack-destination dist/
+   ```
+   校验：`dist/dsh-scroll-response-<版本>.tgz` 的版本、文件数、关键代码（如 `navHeld`）、shasum。
+3. **提交到暂存区**（不是直接 publish）：
+   ```
+   npx --yes --cache /tmp/dsh-npm-cache-066 npm@11 stage publish ./dist/dsh-scroll-response-<版本>.tgz \
+     --userconfig /tmp/dsh-npmrc-066 --cache /tmp/dsh-npm-cache-066
+   ```
+   返回 `staged with id <stageId>` 即成功，**这一步不需要 2FA**。
+4. 等自动审核完成：
+   ```
+   npx --yes --cache /tmp/dsh-npm-cache-066 npm@11 stage view <stageId> --userconfig /tmp/dsh-npmrc-066 --cache /tmp/dsh-npm-cache-066
+   ```
+   状态从 `validating` 变为可批准（网页 Approve 按钮亮起）。
+5. **主人在自己的浏览器**打开 https://www.npmjs.com/settings/yeziwen1017/staged-packages
+   → 找到对应版本 → 点 **Approve** → 完成 2FA（Touch ID / 安全密钥）。
+6. 核实上线：
+   ```
+   curl -s https://registry.npmjs.org/dsh-scroll-response | node -e '...'   # 看 dist-tags.latest 与新 shasum
+   ```
+   确认 `dist-tags.latest` = 新版本、shasum 与本地包一致、`stage list` 已清空。
+
+> ⚠️ 反模式：**不要用 `npm publish` 直接发**。这个包开着 staged publishing，
+> 直接 publish 会触发 EOTP（要一次性验证码），且暂存区不会有东西，网页 Approve 页面是空的。
+> 2026-12-11 就是踩了这个坑，主人一句"感觉不对吧"才发现。
+
+## 线路 B：更新 GitHub 源码（市场线）
+
+1. 本地源码改好、版本号与 npm 线一致。**手动跑 `npm run sync-version`**，确认
+   `lib/client.js` 的 BUILD 已等于新版本（GitHub 线不经过 npm pack，不会自动触发 prepack）。
+2. 把 `scripts/sync-version.mjs` 一并提交（prepack 依赖它）。
+3. 用 Git Data API 或 git push 更新仓库 `yeziwen1017/dsh-scroll-response` 的 `main`
+   （本机无 gh / SSH key，历史做法是读 `.gh_token` 走 GitHub REST API 原子提交）。
+   需同步的关键文件：`package.json`、`README.md`、`README.en.md`、`lib/client.js`、
+   `scripts/sync-version.mjs`、`docs/DETAIL.md`、`docs/DETAIL.zh.md`、`docs/preview.jpg`（README 引用了 jpg，别漏）。
+4. 核实远端：`version` 已更新、`lib/client.js` 的 BUILD 与修复代码完整、`preview.jpg` 存在。
+5. 市场收录：靠精选列表 PR，见下节。
+
+## 精选列表 PR（首次收录 / 保持收录）
+
+- 市场列表来自 `awesome-dsh-plugin/awesome-dsh-plugin`。
+- 收录文件：`data/plugins/yeziwen__dsh-scroll-response.yml`（模板在本项目
+  `dist/market-submission/yeziwen__dsh-scroll-response.yml`）。
+- 提 PR 到该仓库 `main`，等 CI（`Submission gate`、`check`）通过 + 维护者人工合并，
+  一般一天内市场自动收录。
+- 仓库需带 topic `dsh-plugin`，且创建满 1 天才能被收录。
+
+## 版本历史速查
+
+| 版本 | npm | GitHub 源码 | 说明 |
+|---|---|---|---|
+| 0.6.5 | ✅ latest 前的版本 | ✅ | 回弹问题版本 |
+| 0.6.6 | ✅ 已上线（stage publish → Approve） | ✅ commit `5c5672e1bba0` | 修复大纲跳转回弹（navHeld 跨轮接管锁） |
+| 0.6.7 | ✅ 已上线（stage publish → Approve，shasum `dfcf5eb3`） | ✅ commit `93e751fcb58b` | hover 悬停静默预加载历史 turn 完整大纲（借 DSH `loadThrough`）+ 回弹解锁条件改用「真实流式开始」判定 |
+
+## 当前待办
+
+- [x] PR #22412（Add yeziwen1017/dsh-scroll-response）已于 2026-12-11T16:26:13Z
+      由维护者合并。收录文件实际路径为
+      `data/plugins/yeziwen1017__dsh-scroll-response.yml`（注意是 `yeziwen1017__`，
+      不是早期模板里的 `yeziwen__`），category ui，中英描述齐全。市场一般在合并后
+      一天内自动收录，可在 DSH 插件市场搜索 `dsh-scroll-response` 验证。
+      ⚠️ 若安装走 npm 解析，0.6.7 发布未满 24 小时可能解析不到，测试可写死
+      `dsh-scroll-response@0.6.7`；市场走 GitHub 源码则不受此限。
