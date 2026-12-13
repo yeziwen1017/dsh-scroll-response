@@ -7,7 +7,8 @@ No more chasing the tail. When a turn finishes, the transcript glides back so th
 ## Two scroll modes
 
 - **Back to start**: if you were already at the bottom waiting, the finished answer glides back to its first paragraph.
-- **Qwen mode**: during streaming the answer's start is pinned to the top; the arrow appears only when content overflows. Click it to glide to the bottom, and if streaming is still running, control is handed back to DSH to keep following.
+- **Fixed at start**: during streaming the answer's start is pinned to the top; the arrow appears only when content overflows. Click it to glide to the bottom, and if streaming is still running, control is handed back to DSH to keep following.
+- **Off**: the plugin leaves scrolling untouched, so the answer area follows DSH's own rules; the jump-to-bottom arrow, outline and other features keep working.
 
 The landing spot can be the answer start or the current question; long questions auto-adjust so the question's end and the answer's start are both visible. Failed turns (out of credits, interrupted, etc.) are left untouched.
 
