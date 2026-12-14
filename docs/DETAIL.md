@@ -4,13 +4,17 @@
 
 No more chasing the tail. When a turn finishes, the transcript glides back so that answer's first line sits at the top of the viewport — read from the start instead of scrolling up a screen.
 
-## Two scroll modes
+## Three scroll modes
 
 - **Back to start**: if you were already at the bottom waiting, the finished answer glides back to its first paragraph.
 - **Fixed at start**: during streaming the answer's start is pinned to the top; the arrow appears only when content overflows. Click it to glide to the bottom, and if streaming is still running, control is handed back to DSH to keep following.
 - **Off**: the plugin leaves scrolling untouched, so the answer area follows DSH's own rules; the jump-to-bottom arrow, outline and other features keep working.
 
 The landing spot can be the answer start or the current question; long questions auto-adjust so the question's end and the answer's start are both visible. Failed turns (out of credits, interrupted, etc.) are left untouched.
+
+## Switching away and back
+
+On return, the plugin only re-lands a session **it** was driving: one that had finished and been landed on its answer start, or one still streaming at the moment you left (it finishes in the background, so the return should follow the setting). A session you scrolled somewhere yourself, and any session the plugin never touched, is handed to DSH's own restore. After returning, any wheel or touch gesture makes the plugin abandon that landing immediately and hand the session back to you; later switches will not pull it back again.
 
 ## A breathing arrow
 
