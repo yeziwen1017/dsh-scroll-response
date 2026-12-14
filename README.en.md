@@ -33,7 +33,7 @@ plugin_manager install_bundle  target = <absolute path to this directory>
 
 Centered on "smoother scrolling", it reworks several rough spots in DSH's native scrolling one by one. Each can be toggled independently; turning one off restores DSH's default behaviour.
 
-- **Streaming tail follow: one-step jumps → continuous rise (Streaming Smooth Follow · new)** — Natively, the scroll position is written once each time content grows a bit, jumping tens of pixels at a time; with this on, jumps are flattened into a frame-by-frame continuous rise, doubling the frame count on high-refresh displays where the difference is most obvious. Only visual displacement changes, never the real scroll position, so manual scrolling and history paging are unaffected. Mutually exclusive with Qianwen mode — choose one.
+- **Streaming tail follow: one-step jumps → continuous rise (Streaming Smooth Follow · new)** — Natively, the scroll position is written once each time content grows a bit, jumping tens of pixels at a time; with this on, jumps are flattened into a frame-by-frame continuous rise, doubling the frame count on high-refresh displays where the difference is most obvious. Only visual displacement changes, never the real scroll position, so manual scrolling and history paging are unaffected. Mutually exclusive with Pin to start — choose one.
 - **Answer end: pinned to bottom → smooth return to answer start (core)** — Natively an answer ends at the bottom and long answers need a big manual scroll up; with this on, when you wait at the bottom, the answer smoothly scrolls back to its first line as soon as it ends, so you read from the top. Landing point can be "Answer start" or "Your question"; an overly long question auto-adjusts so both are visible.
 - **Switching away and back: return where you were reading (opt-in take-over)** — When you switch to another session and come back, the plugin only takes over a session **it** was driving (one that ended and was landed on its answer start, or one still streaming when you left), re-landing it in the same place. A place you scrolled to yourself, and any session the plugin never touched, is left entirely to DSH's own restore. And the moment you touch the wheel after returning, the plugin lets go and never pulls you back.
 - **Scroll rhythm: follow or stay at the top, your choice (three modes)** — "Return to start": follow normally while generating, then smoothly return to the start when done; "Pin to start": pin the answer's start to the top while streaming, show the arrow only when content overflows, click it to smoothly scroll to the bottom and, if generation isn't finished, hand control back to DSH to keep following; "Off": the plugin never takes over scrolling, leaving DSH's default follow behaviour (the arrow and outline still work).
@@ -46,7 +46,7 @@ Centered on "smoother scrolling", it reworks several rough spots in DSH's native
 
 There are already many plugins that make DSH scrolling "smooth". Compared with them, this plugin's "Streaming Smooth Follow" deliberately takes a lightweight path: **minimum intrusion for most of the smoothness — no take-over of the scroll state machine, no rewriting of scroll positions, no take-over of message rendering, and no competing with other plugins for the same role.**
 
-The plugin only cancels out jumps with reverse visual displacement at the paint layer; DSH's state machine, follow intent, anchors and history paging all stay exactly as they are. Turning smooth follow into a full physics-spring engine would just make it another homogeneous smooth-stream, adding conflict risk and maintenance cost for nothing. The tradeoff is that it is mutually exclusive with "Qianwen mode" — the two have opposite demands on the tail during the same streaming output (smooth follow needs DSH to keep following, Qianwen mode needs DSH to stop). For an add-on feature, this is a lower-cost trade for most of the experience gain, without adding complexity for the last bit.
+The plugin only cancels out jumps with reverse visual displacement at the paint layer; DSH's state machine, follow intent, anchors and history paging all stay exactly as they are. Turning smooth follow into a full physics-spring engine would just make it another homogeneous smooth-stream, adding conflict risk and maintenance cost for nothing. The tradeoff is that it is mutually exclusive with "Pin to start" — the two have opposite demands on the tail during the same streaming output (smooth follow needs DSH to keep following, pinning needs DSH to stop). For an add-on feature, this is a lower-cost trade for most of the experience gain, without adding complexity for the last bit.
 
 ## Settings
 
@@ -55,14 +55,14 @@ The "Scroll Response" section of the settings panel; changes take effect immedia
 | Setting | Default | Description |
 | --- | --- | --- |
 | Master switch `enabled` | On | Turn off to instantly restore DSH's native scrolling and arrow |
-| Scroll mode `mode` | Pin to start | Pin to start / Qianwen mode (pins the start while streaming) |
+| Scroll mode `mode` | Back to start | Back to start / Pin to start (pins the start while streaming) / Off (leaves it to DSH) |
 | Landing point `target` | Answer start | Answer start / This turn's question (auto-adjusted for long questions) |
 | Arrow style `style` | Liquid glass | Liquid glass / Frosted glass / Plain |
 | Appearance animation `anim` | Move & fade | Move & fade / Fade in place |
 | Move animation duration `moveMs` | 220 ms | 60–1200 ms (step 40) |
 | Fade animation duration `fadeMs` | 180 ms | 60–1200 ms (step 40) |
 | Arrow scroll duration `returnMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
-| Streaming smooth follow `smooth` | Off | Independent switch, mutually exclusive with Qianwen mode |
+| Streaming smooth follow `smooth` | Off | Independent switch, available in Back to start and Off, mutually exclusive with Pin to start |
 | Smooth duration `smoothMs` | 140 ms | 60–800 ms (step 20) |
 | Timeline outline card `outline` | Off | Independent switch |
 | Card style `outlineStyle` | Frosted glass | Frosted glass / Liquid glass |
