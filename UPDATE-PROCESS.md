@@ -87,6 +87,18 @@
    （本机无 gh / SSH key，历史做法是读 `.gh_token` 走 GitHub REST API 原子提交）。
    需同步的关键文件：`package.json`、`README.md`、`README.en.md`、`lib/client.js`、
    `scripts/sync-version.mjs`、`docs/DETAIL.md`、`docs/DETAIL.zh.md`、`docs/preview.jpg`（README 引用了 jpg，别漏）。
+   
+   ⚠️ **双重 base64 陷阱（0.7.4 踩过，务必按此做）**：Git Data API 的正确姿势是
+   ① 每个文件先 `POST /repos/{owner}/{repo}/git/blobs`，body 传
+   `{"content": "<base64>", "encoding": "base64"}`（这里编码一次是对的），拿到返回的 `sha`；
+   ② 再 `POST /git/trees`，tree entry **只放 `{"path","mode":"100644","type":"blob","sha"}`**，
+   **不要放 `content`/`encoding` 字段**。
+   **错误写法**：在 tree entry 里直接塞 `{"content": b64, "encoding": "base64"}` —— 
+   Create-a-tree API 的 entry 没有 `encoding` 字段，`content` 被当作原文存进去，
+   结果是文件内容变成 base64 文本（双重编码），clone 下来全是乱码。
+   现成可用脚本：`日常/push_github_safe.py`（已按正确姿势实现，带网络重试）。
+   推完必须复核：远端 blob 解码一次后**不能**再被 base64 解码，且本地 19 文件与
+   远端 `git hash-object` 逐字节一致。
 4. 核实远端：`version` 已更新、`lib/client.js` 的 BUILD 与修复代码完整、`preview.jpg` 存在。
 5. 市场收录：靠精选列表 PR，见下节。
 
