@@ -109,7 +109,7 @@
 | 0.7.0 | ✅ 已上线（stage publish → Approve） | ✅ commit `6f78bdce0586` | 目录/包名统一为 `dsh-scroll-response`；版本号自动同步（`scripts/sync-version.mjs`，BUILD 取自 package.json） |
 | 0.7.1 | ✅ 已上线（stage publish → Approve，shasum `87abc92c`） | ✅ commit `3ac53793fff1` | 删除设置页第一个总开关；「千问模式」改名「固定开头」；新增「关闭」模式（不接管滚动）；「流式平滑跟尾」可在关闭模式启用 |
 | 0.7.2 | ✅ 已上线（stage publish → Approve，shasum `3b7c3fd9`） | ✅ commit `def87322b6cc`（文档跟进 `37b65ef54073`） |
-| 0.7.3 | ⏳ 待发布 | ⏳ 待提交 | 英文 README 措辞收尾：0.7.1 改名时漏掉的 `Qianwen mode` 全部改为 Pin to start / Back to start，与市场描述一致；功能代码与 0.7.2 相同 | 切会话回来时只重新落位「插件自己驱动过」的会话（回答已结束并落位 / 离开时仍在流式）；读者自己滚过的位置、插件没管过的会话交还 DSH 默认恢复；切回后任意滚轮手势立即放手。会话键取自 `[data-conversation-session]`（与 `[data-conversation-scroll]` 同节点） |
+| 0.7.3 | ✅ 已上线（stage publish → Approve，shasum `2e9a87fd`） | ✅ commit `10c38328ba1c` | 英文 README 措辞收尾：0.7.1 改名时漏掉的 `Qianwen mode` 全部改为 Pin to start / Back to start，与市场描述一致；功能代码与 0.7.2 相同 | 切会话回来时只重新落位「插件自己驱动过」的会话（回答已结束并落位 / 离开时仍在流式）；读者自己滚过的位置、插件没管过的会话交还 DSH 默认恢复；切回后任意滚轮手势立即放手。会话键取自 `[data-conversation-session]`（与 `[data-conversation-scroll]` 同节点） |
 
 ## 当前待办
 
