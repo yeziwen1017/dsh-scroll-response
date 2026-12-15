@@ -1,1 +1,123 @@
-IyBkc2gtc2Nyb2xsLXJlc3BvbnNlIOabtOaWsOWPkeW4g+a1geeoiwoKPiDpnaLlkJHnu7TmiqTogIXvvJrmr4/mrKHmlLnlrozku6PnoIHopoHlj5HmlrDniYjmnKzml7bmjInmnKzmlofotbDjgIIKPiDmoLjlv4PliY3mj5DvvJoqKm5wbSDlj5HluIPlkozmj5Lku7bluILlnLrmlLblvZXmmK/kuKTmnaHni6znq4vnmoTnur8qKu+8jOe8uuS4gOS4jeWPr++8jOWIq+a3t+S4uuS4gOiwiOOAggoKIyMg5YWz6ZSu6K6k55+l77yI5YWI55yL6L+Z5Liq77yJCgp8IOebruaghyB8IOi1sOWTquadoei3ryB8IG5wbSDmnInmsqHmnInnlKggfAp8LS0tfC0tLXwtLS18Cnwg5Y+RIG5wbSDljIUgfCBgbnBtIHN0YWdlIHB1Ymxpc2hgIOKGkiDnvZHpobUgQXBwcm92ZSB8IOi/meWwseaYryBucG0g57q/5pys6LqrIHwKfCDmj5Lku7bluILlnLrmlLblvZUgLyDmm7TmlrAgfCBHaXRIdWIg5rqQ56CB5LuT5bqTICsgYXdlc29tZSDnsr7pgInliJfooaggUFIgfCAqKuayoeeUqCoq77yM5biC5Zy65LiN6K+7IG5wbSB8CgotIOW4guWcuu+8iGRzaG1hcmtldO+8ieeahOWIl+ihqOadpeiHquekvuWMuueyvumAieWIl+ihqCBgYXdlc29tZS1kc2gtcGx1Z2luYO+8jCoq5LiN5p2l6IeqIG5wbSoq44CCCi0g5o+S5Lu25Y2H57qn77ya5oqK5rqQ56CBIHB1c2gg5YiwIEdpdEh1YiDihpIg5biC5Zy66YeM54K544CM5pu05paw44CN5Y2z5Y+v77yMKirkuI3nlKjlj5EgbnBtKirjgIIKLSBucG0g5YyF5Y+q5piv5aSH55So77yI57uZ5peg5rOV5LuO5rqQ56CB5a6J6KOF55qE5Zy65pmv5YGaIEdpdEh1YiBSZWxlYXNlIOmZhOS7tu+8ie+8jOato+W4uOaUtuW9leS4jemcgOimgeWug+OAggotIOaJgOS7peS4gOasoeWujOaVtOWPkeeJiCA9IOKRoOWPkSBucG0g5YyFICsg4pGh5pu05pawIEdpdEh1YiDmupDnoIHvvIjluILlnLrnur/vvInjgILkuKTmnaHnur/pg73opoHliqjjgIIKCiMjIOiuvue9rumhteeJiOacrOaIs++8iEJVSUxE77yJ5LiO55yf5a6e54mI5pys5L+d5oyB5ZCM5q2lCgotIOiuvue9rumhteaYvuekuueahOeJiOacrOWPt+adpeiHqiBgbGliL2NsaWVudC5qc2Ag6YeM55qEIGBjb25zdCBCVUlMRCA9ICIuLi4iYCDlrZfpnaLph4/vvIwqKuS4jeaYryoqCiAgYHBhY2thZ2UuanNvbi52ZXJzaW9uYOOAguWOn+WboO+8mmBjbGllbnQuanNgIOi3keWcqCBEU0gg5rWP6KeI5Zmo55qE6Ieq5a6a5LmJIG1vZHVsZSBsb2FkZXIg6YeM77yMCiAg6L+Q6KGM5pe26K+75LiN5YiwIGBwYWNrYWdlLmpzb25g77yM5Y+q6IO95pi+56S656Gs57yW56CB5bi46YeP44CCCi0g5Y6G5Y+y6YGX55WZ77ya5L2c6ICF5Y+RIDAuNi41LzAuNi42LzAuNi43IOaXtumDveW/mOS6huaUuei/meS4quW4uOmHj++8jOWvvOiHtOiuvue9rumhteS4gOebtOaYvuekuiBgMC42LjRg44CCCi0g5bey5L+u5aSN5Li66Ieq5Yqo5ZCM5q2l77yaYHNjcmlwdHMvc3luYy12ZXJzaW9uLm1qc2Ag5Lya5oqKIEJVSUxEIOWtl+mdoumHj+S7jgogIGBwYWNrYWdlLmpzb24udmVyc2lvbmAg6YeN5YaZ44CC6Kem5Y+R5pa55byP5Lik56eN77yaCiAgMS4gYG5wbSBwYWNrYCDml7bnlLEgYHByZXBhY2tgIOmSqeWtkOiHquWKqOi/kOihjO+8iG5wbSDnur/vvInigJTigJTkuI3nlKjmiYvliqjlgZrjgIIKICAyLiBHaXRIdWIg57q/5LiN6LWwIG5wbSBwYWNr77yMcHVzaCDliY0qKuaJi+WKqOi3keS4gOasoSoqIGBucG0gcnVuIHN5bmMtdmVyc2lvbmDvvIjmiJYKICAgICBgbm9kZSBzY3JpcHRzL3N5bmMtdmVyc2lvbi5tanNg77yJ77yM56Gu6K6kIGBsaWIvY2xpZW50LmpzYCDnmoQgQlVJTEQg5bey5piv5paw54mI5pys44CCCi0g5ZCM5q2l6ISa5pys5pys6Lqr6KaB5LiA6LW35o+Q5Lqk5YiwIEdpdEh1Yu+8iGBzY3JpcHRzL3N5bmMtdmVyc2lvbi5tanNg77yJ77yM5ZCm5YiZ5Yir5Lq6IGNsb25lIOWQjgogIGBucG0gcGFja2Ag5Lya5ZugIGBwcmVwYWNrYCDmib7kuI3liLDohJrmnKzogIzlpLHotKXjgILohJrmnKzkuI3lnKggYGZpbGVzYCDlrZfmrrXph4zvvIzkuI3kvJrov5sgdGd677yM5bGe5q2j5bi444CCCi0g5qCh6aqM77ya5pS55a6M54mI5pys6LeR5LiA5qyh6ISa5pys5ZCO77yMYGdyZXAgJ2NvbnN0IEJVSUxEJyBsaWIvY2xpZW50LmpzYCDlupTnrYnkuo4gYHBhY2thZ2UuanNvbi52ZXJzaW9uYOOAggoKIyMg546v5aKD5YeG5aSH77yI5pys5py66Lip6L+H55qE5Z2R77yJCgotIG5wbSDmnKzmnLrmmK8gKioxMC45LjPvvIzkuI3mlK/mjIEgYG5wbSBzdGFnZWAqKu+8iOimgSB2MTEr77yJ44CC55SoIGBucHggbnBtQDExYCDnu5Xov4fvvJoKICBgYGAKICBleHBvcnQgUEFUSD0iL1VzZXJzL3lleml3ZW4vLnF3ZW53b3JrY24vYmluL25vZGUvYmluOiRQQVRIIgogIG5weCAtLXllcyAtLWNhY2hlIC90bXAvZHNoLW5wbS1jYWNoZS0wNjYgbnBtQDExIDzlkb3ku6Q+CiAgYGBgCi0gYH4vLm5wbXJjYCAvIGB+Ly5ucG1gIOaciSByb290IOmBl+eVmeaWh+S7tu+8jOebtOaOpSBgbnBtIHBhY2tgIC8gYG5wbSBwdWJsaXNoYCDkvJrmiqUgRVBFUk3jgIIKICDkuIDlvovnlKjpmpTnprvot6/lvoTvvJoKICBgYGAKICAtLXVzZXJjb25maWcgL3RtcC9kc2gtbnBtcmMtMDY2IC0tY2FjaGUgL3RtcC9kc2gtbnBtLWNhY2hlLTA2NgogIGBgYAotIG5wbSDnmbvlvZXnlKggd2ViIOaWueW8j++8iOacrOWcsOaXoOWHreivge+8ie+8mgogIGBucG0gbG9naW4gLS1hdXRoLXR5cGUgd2ViIC0tcmVnaXN0cnk9aHR0cHM6Ly9yZWdpc3RyeS5ucG1qcy5vcmcvIC0tdXNlcmNvbmZpZyAvdG1wL2RzaC1ucG1yYy0wNjYgLS1jYWNoZSAvdG1wL2RzaC1ucG0tY2FjaGUtMDY2YAogIOKGkiDkvJrnu5nlh7rmjojmnYMgVVJM77yMKirlv4XpobvlnKjkuLvkurroh6rlt7HnmoTmtY/op4jlmajlrozmiJAqKu+8iGFnZW50IOeahOaJmOeuoeeql+WPo+eUqOS4jeS6hiBUb3VjaCBJRCAvIOWuieWFqOWvhumSpe+8ieOAggoKIyMg57q/6LevIEHvvJrlj5EgbnBtIOWMhQoKMS4g5Y2H54mI5pys77ya5pS5IGBwYWNrYWdlLmpzb25gIOeahCBgdmVyc2lvbmDvvIjlhYjlpIfku70gYHBhY2thZ2UuanNvbi5iYWstcHJlLTA2NmAg6L+Z56eN5Lmg5oOv5L+d55WZ77yJ44CCCiAgIGBwcmVwYWNrYCDkvJrlnKjmiZPljIXml7boh6rliqjmioogYGxpYi9jbGllbnQuanNgIOeahCBCVUlMRCDlkIzmraXmiJDov5nkuKrniYjmnKzvvIzml6DpnIDmiYvliqjmlLkgQlVJTETjgIIKMi4g5omT5YyF77yaCiAgIGBgYAogICBucG0gcGFjayAtLWNhY2hlIC90bXAvZHNoLW5wbS1jYWNoZS0wNjYgLS1wYWNrLWRlc3RpbmF0aW9uIGRpc3QvCiAgIGBgYAogICDmoKHpqozvvJpgZGlzdC9kc2gtc2Nyb2xsLXJlc3BvbnNlLTzniYjmnKw+LnRnemAg55qE54mI5pys44CB5paH5Lu25pWw44CB5YWz6ZSu5Luj56CB77yI5aaCIGBuYXZIZWxkYO+8ieOAgXNoYXN1beOAggozLiAqKuaPkOS6pOWIsOaaguWtmOWMuioq77yI5LiN5piv55u05o6lIHB1Ymxpc2jvvInvvJoKICAgYGBgCiAgIG5weCAtLXllcyAtLWNhY2hlIC90bXAvZHNoLW5wbS1jYWNoZS0wNjYgbnBtQDExIHN0YWdlIHB1Ymxpc2ggLi9kaXN0L2RzaC1zY3JvbGwtcmVzcG9uc2UtPOeJiOacrD4udGd6IFwKICAgICAtLXVzZXJjb25maWcgL3RtcC9kc2gtbnBtcmMtMDY2IC0tY2FjaGUgL3RtcC9kc2gtbnBtLWNhY2hlLTA2NgogICBgYGAKICAg6L+U5ZueIGBzdGFnZWQgd2l0aCBpZCA8c3RhZ2VJZD5gIOWNs+aIkOWKn++8jCoq6L+Z5LiA5q2l5LiN6ZyA6KaBIDJGQSoq44CCCjQuIOetieiHquWKqOWuoeaguOWujOaIkO+8mgogICBgYGAKICAgbnB4IC0teWVzIC0tY2FjaGUgL3RtcC9kc2gtbnBtLWNhY2hlLTA2NiBucG1AMTEgc3RhZ2UgdmlldyA8c3RhZ2VJZD4gLS11c2VyY29uZmlnIC90bXAvZHNoLW5wbXJjLTA2NiAtLWNhY2hlIC90bXAvZHNoLW5wbS1jYWNoZS0wNjYKICAgYGBgCiAgIOeKtuaAgeS7jiBgdmFsaWRhdGluZ2Ag5Y+Y5Li65Y+v5om55YeG77yI572R6aG1IEFwcHJvdmUg5oyJ6ZKu5Lqu6LW377yJ44CCCjUuICoq5Li75Lq65Zyo6Ieq5bex55qE5rWP6KeI5ZmoKirmiZPlvIAgaHR0cHM6Ly93d3cubnBtanMuY29tL3NldHRpbmdzL3lleml3ZW4xMDE3L3N0YWdlZC1wYWNrYWdlcwogICDihpIg5om+5Yiw5a+55bqU54mI5pysIOKGkiDngrkgKipBcHByb3ZlKiog4oaSIOWujOaIkCAyRkHvvIhUb3VjaCBJRCAvIOWuieWFqOWvhumSpe+8ieOAggo2LiDmoLjlrp7kuIrnur/vvJoKICAgYGBgCiAgIGN1cmwgLXMgaHR0cHM6Ly9yZWdpc3RyeS5ucG1qcy5vcmcvZHNoLXNjcm9sbC1yZXNwb25zZSB8IG5vZGUgLWUgJy4uLicgICAjIOeciyBkaXN0LXRhZ3MubGF0ZXN0IOS4juaWsCBzaGFzdW0KICAgYGBgCiAgIOehruiupCBgZGlzdC10YWdzLmxhdGVzdGAgPSDmlrDniYjmnKzjgIFzaGFzdW0g5LiO5pys5Zyw5YyF5LiA6Ie044CBYHN0YWdlIGxpc3RgIOW3sua4heepuuOAggoKPiDimqDvuI8g5Y+N5qih5byP77yaKirkuI3opoHnlKggYG5wbSBwdWJsaXNoYCDnm7TmjqXlj5EqKuOAgui/meS4quWMheW8gOedgCBzdGFnZWQgcHVibGlzaGluZ++8jAo+IOebtOaOpSBwdWJsaXNoIOS8muinpuWPkSBFT1RQ77yI6KaB5LiA5qyh5oCn6aqM6K+B56CB77yJ77yM5LiU5pqC5a2Y5Yy65LiN5Lya5pyJ5Lic6KW/77yM572R6aG1IEFwcHJvdmUg6aG16Z2i5piv56m655qE44CCCj4gMjAyNi0xMi0xMSDlsLHmmK/ouKnkuobov5nkuKrlnZHvvIzkuLvkurrkuIDlj6Ui5oSf6KeJ5LiN5a+55ZCnIuaJjeWPkeeOsOOAggoKIyMg57q/6LevIELvvJrmm7TmlrAgR2l0SHViIOa6kOegge+8iOW4guWcuue6v++8iQoKMS4g5pys5Zyw5rqQ56CB5pS55aW944CB54mI5pys5Y+35LiOIG5wbSDnur/kuIDoh7TjgIIqKuaJi+WKqOi3kSBgbnBtIHJ1biBzeW5jLXZlcnNpb25gKirvvIznoa7orqQKICAgYGxpYi9jbGllbnQuanNgIOeahCBCVUlMRCDlt7LnrYnkuo7mlrDniYjmnKzvvIhHaXRIdWIg57q/5LiN57uP6L+HIG5wbSBwYWNr77yM5LiN5Lya6Ieq5Yqo6Kem5Y+RIHByZXBhY2vvvInjgIIKMi4g5oqKIGBzY3JpcHRzL3N5bmMtdmVyc2lvbi5tanNgIOS4gOW5tuaPkOS6pO+8iHByZXBhY2sg5L6d6LWW5a6D77yJ44CCCjMuIOeUqCBHaXQgRGF0YSBBUEkg5oiWIGdpdCBwdXNoIOabtOaWsOS7k+W6kyBgeWV6aXdlbjEwMTcvZHNoLXNjcm9sbC1yZXNwb25zZWAg55qEIGBtYWluYAogICDvvIjmnKzmnLrml6AgZ2ggLyBTU0gga2V577yM5Y6G5Y+y5YGa5rOV5piv6K+7IGAuZ2hfdG9rZW5gIOi1sCBHaXRIdWIgUkVTVCBBUEkg5Y6f5a2Q5o+Q5Lqk77yJ44CCCiAgIOmcgOWQjOatpeeahOWFs+mUruaWh+S7tu+8mmBwYWNrYWdlLmpzb25g44CBYFJFQURNRS5tZGDjgIFgUkVBRE1FLmVuLm1kYOOAgWBsaWIvY2xpZW50LmpzYOOAgQogICBgc2NyaXB0cy9zeW5jLXZlcnNpb24ubWpzYOOAgWBkb2NzL0RFVEFJTC5tZGDjgIFgZG9jcy9ERVRBSUwuemgubWRg44CBYGRvY3MvcHJldmlldy5qcGdg77yIUkVBRE1FIOW8leeUqOS6hiBqcGfvvIzliKvmvI/vvInjgIIKNC4g5qC45a6e6L+c56uv77yaYHZlcnNpb25gIOW3suabtOaWsOOAgWBsaWIvY2xpZW50LmpzYCDnmoQgQlVJTEQg5LiO5L+u5aSN5Luj56CB5a6M5pW044CBYHByZXZpZXcuanBnYCDlrZjlnKjjgIIKNS4g5biC5Zy65pS25b2V77ya6Z2g57K+6YCJ5YiX6KGoIFBS77yM6KeB5LiL6IqC44CCCgojIyDnsr7pgInliJfooaggUFLvvIjpppbmrKHmlLblvZUgLyDkv53mjIHmlLblvZXvvIkKCi0g5biC5Zy65YiX6KGo5p2l6IeqIGBhd2Vzb21lLWRzaC1wbHVnaW4vYXdlc29tZS1kc2gtcGx1Z2luYOOAggotIOaUtuW9leaWh+S7tu+8mmBkYXRhL3BsdWdpbnMveWV6aXdlbl9fZHNoLXNjcm9sbC1yZXNwb25zZS55bWxg77yI5qih5p2/5Zyo5pys6aG555uuCiAgYGRpc3QvbWFya2V0LXN1Ym1pc3Npb24veWV6aXdlbl9fZHNoLXNjcm9sbC1yZXNwb25zZS55bWxg77yJ44CCCi0g5o+QIFBSIOWIsOivpeS7k+W6kyBgbWFpbmDvvIznrYkgQ0nvvIhgU3VibWlzc2lvbiBnYXRlYOOAgWBjaGVja2DvvInpgJrov4cgKyDnu7TmiqTogIXkurrlt6XlkIjlubbvvIwKICDkuIDoiKzkuIDlpKnlhoXluILlnLroh6rliqjmlLblvZXjgIIKLSDku5PlupPpnIDluKYgdG9waWMgYGRzaC1wbHVnaW5g77yM5LiU5Yib5bu65ruhIDEg5aSp5omN6IO96KKr5pS25b2V44CCCgojIyDniYjmnKzljoblj7LpgJ/mn6UKCnwg54mI5pysIHwgbnBtIHwgR2l0SHViIOa6kOeggSB8IOivtOaYjiB8CnwtLS18LS0tfC0tLXwtLS18CnwgMC42LjUgfCDinIUgbGF0ZXN0IOWJjeeahOeJiOacrCB8IOKchSB8IOWbnuW8uemXrumimOeJiOacrCB8CnwgMC42LjYgfCDinIUg5bey5LiK57q/77yIc3RhZ2UgcHVibGlzaCDihpIgQXBwcm92Ze+8iSB8IOKchSBjb21taXQgYDVjNTY3MmUxYmJhMGAgfCDkv67lpI3lpKfnurLot7Povazlm57lvLnvvIhuYXZIZWxkIOi3qOi9ruaOpeeuoemUge+8iSB8CnwgMC42LjcgfCDinIUg5bey5LiK57q/77yIc3RhZ2UgcHVibGlzaCDihpIgQXBwcm92Ze+8jHNoYXN1bSBgZGZjZjVlYjNg77yJIHwg4pyFIGNvbW1pdCBgOTNlNzUxZmNiNThiYCB8IGhvdmVyIOaCrOWBnOmdmem7mOmihOWKoOi9veWOhuWPsiB0dXJuIOWujOaVtOWkp+e6su+8iOWAnyBEU0ggYGxvYWRUaHJvdWdoYO+8iSsg5Zue5by56Kej6ZSB5p2h5Lu25pS555So44CM55yf5a6e5rWB5byP5byA5aeL44CN5Yik5a6aIHwKfCAwLjcuMCB8IOKchSDlt7LkuIrnur/vvIhzdGFnZSBwdWJsaXNoIOKGkiBBcHByb3Zl77yJIHwg4pyFIGNvbW1pdCBgNmY3OGJkY2UwNTg2YCB8IOebruW9lS/ljIXlkI3nu5/kuIDkuLogYGRzaC1zY3JvbGwtcmVzcG9uc2Vg77yb54mI5pys5Y+36Ieq5Yqo5ZCM5q2l77yIYHNjcmlwdHMvc3luYy12ZXJzaW9uLm1qc2DvvIxCVUlMRCDlj5boh6ogcGFja2FnZS5qc29u77yJIHwKfCAwLjcuMSB8IOKchSDlt7LkuIrnur/vvIhzdGFnZSBwdWJsaXNoIOKGkiBBcHByb3Zl77yMc2hhc3VtIGA4N2FiYzkyY2DvvIkgfCDinIUgY29tbWl0IGAzYWM1Mzc5M2ZmZjFgIHwg5Yig6Zmk6K6+572u6aG156ys5LiA5Liq5oC75byA5YWz77yb44CM5Y2D6Zeu5qih5byP44CN5pS55ZCN44CM5Zu65a6a5byA5aS044CN77yb5paw5aKe44CM5YWz6Zet44CN5qih5byP77yI5LiN5o6l566h5rua5Yqo77yJ77yb44CM5rWB5byP5bmz5ruR6Lef5bC+44CN5Y+v5Zyo5YWz6Zet5qih5byP5ZCv55SoIHwKfCAwLjcuMiB8IOKchSDlt7LkuIrnur/vvIhzdGFnZSBwdWJsaXNoIOKGkiBBcHByb3Zl77yMc2hhc3VtIGAzYjdjM2ZkOWDvvIkgfCDinIUgY29tbWl0IGBkZWY4NzMyMmI2Y2Ng77yI5paH5qGj6Lef6L+bIGAzN2I2NWVmNTQwNzNg77yJIHwKfCAwLjcuMyB8IOKchSDlt7LkuIrnur/vvIhzdGFnZSBwdWJsaXNoIOKGkiBBcHByb3Zl77yMc2hhc3VtIGAyZTlhODdmZGDvvIkgfCDinIUgY29tbWl0IGAxMGMzODMyOGJhMWNgIHwg6Iux5paHIFJFQURNRSDmjqrovp7mlLblsL7vvJowLjcuMSDmlLnlkI3ml7bmvI/mjonnmoQgYFFpYW53ZW4gbW9kZWAg5YWo6YOo5pS55Li6IFBpbiB0byBzdGFydCAvIEJhY2sgdG8gc3RhcnTvvIzkuI7luILlnLrmj4/ov7DkuIDoh7TvvJvlip/og73ku6PnoIHkuI4gMC43LjIg55u45ZCMIHwg5YiH5Lya6K+d5Zue5p2l5pe25Y+q6YeN5paw6JC95L2N44CM5o+S5Lu26Ieq5bex6amx5Yqo6L+H44CN55qE5Lya6K+d77yI5Zue562U5bey57uT5p2f5bm26JC95L2NIC8g56a75byA5pe25LuN5Zyo5rWB5byP77yJ77yb6K+76ICF6Ieq5bex5rua6L+H55qE5L2N572u44CB5o+S5Lu25rKh566h6L+H55qE5Lya6K+d5Lqk6L+YIERTSCDpu5jorqTmgaLlpI3vvJvliIflm57lkI7ku7vmhI/mu5rova7miYvlir/nq4vljbPmlL7miYvjgILkvJror53plK7lj5boh6ogYFtkYXRhLWNvbnZlcnNhdGlvbi1zZXNzaW9uXWDvvIjkuI4gYFtkYXRhLWNvbnZlcnNhdGlvbi1zY3JvbGxdYCDlkIzoioLngrnvvIkgfAp8IDAuNy40IHwg4pyFIOW3suS4iue6v++8iHN0YWdlIHB1Ymxpc2gg4oaSIEFwcHJvdmXvvIxzaGFzdW0gYGViNDk2Y2I2YO+8iSB8IOKchSBjb21taXQgYDkwN2JmYmM3YCB8IOaWsOWinuiuvue9ruOAjOmmluasoeaCrOWBnOetieW+heOAje+8iOm7mOiupCA0MDBtc++8jDDigJMxNTAwbXPvvIzkuK3oi7Hmj5DnpLrpvZDlhajvvInvvJvml7bpl7Tnur/pppbmrKHmgqzlgZzpnIDlgZznlZnmu6Horr7lrprml7bplb/miY3lvLnlpKfnurLljaHniYfvvIzpgb/lhY3ku47kvJror53liJfooajmu5Hov4for6/op6bvvJvljaHniYflvLnlh7rlkI7lnKjmoIforrDpl7Tnp7vliqjku43ljbPml7blvLnlh7rvvJvnprvlvIAgNjAwbXMg5ZCO6YeN5paw5biD6Ziy77yb5Lit6IuxIFJFQURNRSAvIERFVEFJTCAvIOW4guWcuuaPj+i/sCAvIHBhY2thZ2UgZGVzY3JpcHRpb24g5Z2H5bey5ZCM5q2lIHwKCiMjIOW9k+WJjeW+heWKngoKLSBbeF0gUFIgIzIyNDEy77yIQWRkIHlleml3ZW4xMDE3L2RzaC1zY3JvbGwtcmVzcG9uc2XvvInlt7Lkuo4gMjAyNi0xMi0xMVQxNjoyNjoxM1oKICAgICAg55Sx57u05oqk6ICF5ZCI5bm244CC5pS25b2V5paH5Lu25a6e6ZmF6Lev5b6E5Li6CiAgICAgIGBkYXRhL3BsdWdpbnMveWV6aXdlbjEwMTdfX2RzaC1zY3JvbGwtcmVzcG9uc2UueW1sYO+8iOazqOaEj+aYryBgeWV6aXdlbjEwMTdfX2DvvIwKICAgICAg5LiN5piv5pep5pyf5qih5p2/6YeM55qEIGB5ZXppd2VuX19g77yJ77yMY2F0ZWdvcnkgdWnvvIzkuK3oi7Hmj4/ov7DpvZDlhajjgILluILlnLrkuIDoiKzlnKjlkIjlubblkI4KICAgICAg5LiA5aSp5YaF6Ieq5Yqo5pS25b2V77yM5Y+v5ZyoIERTSCDmj5Lku7bluILlnLrmkJzntKIgYGRzaC1zY3JvbGwtcmVzcG9uc2VgIOmqjOivgeOAggogICAgICDimqDvuI8g6Iul5a6J6KOF6LWwIG5wbSDop6PmnpDvvIwwLjYuNyDlj5HluIPmnKrmu6EgMjQg5bCP5pe25Y+v6IO96Kej5p6Q5LiN5Yiw77yM5rWL6K+V5Y+v5YaZ5q27CiAgICAgIGBkc2gtc2Nyb2xsLXJlc3BvbnNlQDAuNi43YO+8m+W4guWcuui1sCBHaXRIdWIg5rqQ56CB5YiZ5LiN5Y+X5q2k6ZmQ44CCCg==
+# dsh-scroll-response 更新发布流程
+
+> 面向维护者：每次改完代码要发新版本时按本文走。
+> 核心前提：**npm 发布和插件市场收录是两条独立的线**，缺一不可，别混为一谈。
+
+## 关键认知（先看这个）
+
+| 目标 | 走哪条路 | npm 有没有用 |
+|---|---|---|
+| 发 npm 包 | `npm stage publish` → 网页 Approve | 这就是 npm 线本身 |
+| 插件市场收录 / 更新 | GitHub 源码仓库 + awesome 精选列表 PR | **没用**，市场不读 npm |
+
+- 市场（dshmarket）的列表来自社区精选列表 `awesome-dsh-plugin`，**不来自 npm**。
+- 插件升级：把源码 push 到 GitHub → 市场里点「更新」即可，**不用发 npm**。
+- npm 包只是备用（给无法从源码安装的场景做 GitHub Release 附件），正常收录不需要它。
+- 所以一次完整发版 = ①发 npm 包 + ②更新 GitHub 源码（市场线）。两条线都要动。
+
+## 设置页版本戳（BUILD）与真实版本保持同步
+
+- 设置页显示的版本号来自 `lib/client.js` 里的 `const BUILD = "..."` 字面量，**不是**
+  `package.json.version`。原因：`client.js` 跑在 DSH 浏览器的自定义 module loader 里，
+  运行时读不到 `package.json`，只能显示硬编码常量。
+- 历史遗留：作者发 0.6.5/0.6.6/0.6.7 时都忘了改这个常量，导致设置页一直显示 `0.6.4`。
+- 已修复为自动同步：`scripts/sync-version.mjs` 会把 BUILD 字面量从
+  `package.json.version` 重写。触发方式两种：
+  1. `npm pack` 时由 `prepack` 钩子自动运行（npm 线）——不用手动做。
+  2. GitHub 线不走 npm pack，push 前**手动跑一次** `npm run sync-version`（或
+     `node scripts/sync-version.mjs`），确认 `lib/client.js` 的 BUILD 已是新版本。
+- 同步脚本本身要一起提交到 GitHub（`scripts/sync-version.mjs`），否则别人 clone 后
+  `npm pack` 会因 `prepack` 找不到脚本而失败。脚本不在 `files` 字段里，不会进 tgz，属正常。
+- 校验：改完版本跑一次脚本后，`grep 'const BUILD' lib/client.js` 应等于 `package.json.version`。
+
+## 环境准备（本机踩过的坑）
+
+- npm 本机是 **10.9.3，不支持 `npm stage`**（要 v11+）。用 `npx npm@11` 绕过：
+  ```
+  export PATH="/Users/yeziwen/.qwenworkcn/bin/node/bin:$PATH"
+  npx --yes --cache /tmp/dsh-npm-cache-066 npm@11 <命令>
+  ```
+- `~/.npmrc` / `~/.npm` 有 root 遗留文件，直接 `npm pack` / `npm publish` 会报 EPERM。
+  一律用隔离路径：
+  ```
+  --userconfig /tmp/dsh-npmrc-066 --cache /tmp/dsh-npm-cache-066
+  ```
+- npm 登录用 web 方式（本地无凭证）：
+  `npm login --auth-type web --registry=https://registry.npmjs.org/ --userconfig /tmp/dsh-npmrc-066 --cache /tmp/dsh-npm-cache-066`
+  → 会给出授权 URL，**必须在主人自己的浏览器完成**（agent 的托管窗口用不了 Touch ID / 安全密钥）。
+
+## 线路 A：发 npm 包
+
+1. 升版本：改 `package.json` 的 `version`（先备份 `package.json.bak-pre-066` 这种习惯保留）。
+   `prepack` 会在打包时自动把 `lib/client.js` 的 BUILD 同步成这个版本，无需手动改 BUILD。
+2. 打包：
+   ```
+   npm pack --cache /tmp/dsh-npm-cache-066 --pack-destination dist/
+   ```
+   校验：`dist/dsh-scroll-response-<版本>.tgz` 的版本、文件数、关键代码（如 `navHeld`）、shasum。
+3. **提交到暂存区**（不是直接 publish）：
+   ```
+   npx --yes --cache /tmp/dsh-npm-cache-066 npm@11 stage publish ./dist/dsh-scroll-response-<版本>.tgz \
+     --userconfig /tmp/dsh-npmrc-066 --cache /tmp/dsh-npm-cache-066
+   ```
+   返回 `staged with id <stageId>` 即成功，**这一步不需要 2FA**。
+4. 等自动审核完成：
+   ```
+   npx --yes --cache /tmp/dsh-npm-cache-066 npm@11 stage view <stageId> --userconfig /tmp/dsh-npmrc-066 --cache /tmp/dsh-npm-cache-066
+   ```
+   状态从 `validating` 变为可批准（网页 Approve 按钮亮起）。
+5. **主人在自己的浏览器**打开 https://www.npmjs.com/settings/yeziwen1017/staged-packages
+   → 找到对应版本 → 点 **Approve** → 完成 2FA（Touch ID / 安全密钥）。
+6. 核实上线：
+   ```
+   curl -s https://registry.npmjs.org/dsh-scroll-response | node -e '...'   # 看 dist-tags.latest 与新 shasum
+   ```
+   确认 `dist-tags.latest` = 新版本、shasum 与本地包一致、`stage list` 已清空。
+
+> ⚠️ 反模式：**不要用 `npm publish` 直接发**。这个包开着 staged publishing，
+> 直接 publish 会触发 EOTP（要一次性验证码），且暂存区不会有东西，网页 Approve 页面是空的。
+> 2026-12-11 就是踩了这个坑，主人一句"感觉不对吧"才发现。
+
+## 线路 B：更新 GitHub 源码（市场线）
+
+1. 本地源码改好、版本号与 npm 线一致。**手动跑 `npm run sync-version`**，确认
+   `lib/client.js` 的 BUILD 已等于新版本（GitHub 线不经过 npm pack，不会自动触发 prepack）。
+2. 把 `scripts/sync-version.mjs` 一并提交（prepack 依赖它）。
+3. 用 Git Data API 或 git push 更新仓库 `yeziwen1017/dsh-scroll-response` 的 `main`
+   （本机无 gh / SSH key，历史做法是读 `.gh_token` 走 GitHub REST API 原子提交）。
+   需同步的关键文件：`package.json`、`README.md`、`README.en.md`、`lib/client.js`、
+   `scripts/sync-version.mjs`、`docs/DETAIL.md`、`docs/DETAIL.zh.md`、`docs/preview.jpg`（README 引用了 jpg，别漏）。
+4. 核实远端：`version` 已更新、`lib/client.js` 的 BUILD 与修复代码完整、`preview.jpg` 存在。
+5. 市场收录：靠精选列表 PR，见下节。
+
+## 精选列表 PR（首次收录 / 保持收录）
+
+- 市场列表来自 `awesome-dsh-plugin/awesome-dsh-plugin`。
+- 收录文件：`data/plugins/yeziwen__dsh-scroll-response.yml`（模板在本项目
+  `dist/market-submission/yeziwen__dsh-scroll-response.yml`）。
+- 提 PR 到该仓库 `main`，等 CI（`Submission gate`、`check`）通过 + 维护者人工合并，
+  一般一天内市场自动收录。
+- 仓库需带 topic `dsh-plugin`，且创建满 1 天才能被收录。
+
+## 版本历史速查
+
+| 版本 | npm | GitHub 源码 | 说明 |
+|---|---|---|---|
+| 0.6.5 | ✅ latest 前的版本 | ✅ | 回弹问题版本 |
+| 0.6.6 | ✅ 已上线（stage publish → Approve） | ✅ commit `5c5672e1bba0` | 修复大纲跳转回弹（navHeld 跨轮接管锁） |
+| 0.6.7 | ✅ 已上线（stage publish → Approve，shasum `dfcf5eb3`） | ✅ commit `93e751fcb58b` | hover 悬停静默预加载历史 turn 完整大纲（借 DSH `loadThrough`）+ 回弹解锁条件改用「真实流式开始」判定 |
+| 0.7.0 | ✅ 已上线（stage publish → Approve） | ✅ commit `6f78bdce0586` | 目录/包名统一为 `dsh-scroll-response`；版本号自动同步（`scripts/sync-version.mjs`，BUILD 取自 package.json） |
+| 0.7.1 | ✅ 已上线（stage publish → Approve，shasum `87abc92c`） | ✅ commit `3ac53793fff1` | 删除设置页第一个总开关；「千问模式」改名「固定开头」；新增「关闭」模式（不接管滚动）；「流式平滑跟尾」可在关闭模式启用 |
+| 0.7.2 | ✅ 已上线（stage publish → Approve，shasum `3b7c3fd9`） | ✅ commit `def87322b6cc`（文档跟进 `37b65ef54073`） |
+| 0.7.3 | ✅ 已上线（stage publish → Approve，shasum `2e9a87fd`） | ✅ commit `10c38328ba1c` | 英文 README 措辞收尾：0.7.1 改名时漏掉的 `Qianwen mode` 全部改为 Pin to start / Back to start，与市场描述一致；功能代码与 0.7.2 相同 | 切会话回来时只重新落位「插件自己驱动过」的会话（回答已结束并落位 / 离开时仍在流式）；读者自己滚过的位置、插件没管过的会话交还 DSH 默认恢复；切回后任意滚轮手势立即放手。会话键取自 `[data-conversation-session]`（与 `[data-conversation-scroll]` 同节点） |
+| 0.7.4 | ✅ 已上线（stage publish → Approve，shasum `eb496cb6`） | ✅ commit `907bfbc7` | 新增设置「首次悬停等待」（默认 400ms，0–1500ms，中英提示齐全）；时间线首次悬停需停留满设定时长才弹大纲卡片，避免从会话列表滑过误触；卡片弹出后在标记间移动仍即时弹出；离开 600ms 后重新布防；中英 README / DETAIL / 市场描述 / package description 均已同步 |
+
+## 当前待办
+
+- [x] PR #22412（Add yeziwen1017/dsh-scroll-response）已于 2026-12-11T16:26:13Z
+      由维护者合并。收录文件实际路径为
+      `data/plugins/yeziwen1017__dsh-scroll-response.yml`（注意是 `yeziwen1017__`，
+      不是早期模板里的 `yeziwen__`），category ui，中英描述齐全。市场一般在合并后
+      一天内自动收录，可在 DSH 插件市场搜索 `dsh-scroll-response` 验证。
+      ⚠️ 若安装走 npm 解析，0.6.7 发布未满 24 小时可能解析不到，测试可写死
+      `dsh-scroll-response@0.6.7`；市场走 GitHub 源码则不受此限。
