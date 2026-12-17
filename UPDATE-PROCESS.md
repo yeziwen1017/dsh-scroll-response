@@ -123,6 +123,7 @@
 | 0.7.2 | ✅ 已上线（stage publish → Approve，shasum `3b7c3fd9`） | ✅ commit `def87322b6cc`（文档跟进 `37b65ef54073`） |
 | 0.7.3 | ✅ 已上线（stage publish → Approve，shasum `2e9a87fd`） | ✅ commit `10c38328ba1c` | 英文 README 措辞收尾：0.7.1 改名时漏掉的 `Qianwen mode` 全部改为 Pin to start / Back to start，与市场描述一致；功能代码与 0.7.2 相同 | 切会话回来时只重新落位「插件自己驱动过」的会话（回答已结束并落位 / 离开时仍在流式）；读者自己滚过的位置、插件没管过的会话交还 DSH 默认恢复；切回后任意滚轮手势立即放手。会话键取自 `[data-conversation-session]`（与 `[data-conversation-scroll]` 同节点） |
 | 0.7.4 | ✅ 已上线（stage publish → Approve，shasum `eb496cb6`） | ✅ commit `94fff393`（修复了 `907bfbc7`/`12614ff` 源码双重 base64 编码；以 `94fff393` 为准） | 新增设置「首次悬停等待」（默认 400ms，0–1500ms，中英提示齐全）；时间线首次悬停需停留满设定时长才弹大纲卡片，避免从会话列表滑过误触；卡片弹出后在标记间移动仍即时弹出；离开 600ms 后重新布防；中英 README / DETAIL / 市场描述 / package description 均已同步 |
+| 0.7.7 | ✅ 已上线（stage publish → Approve，shasum `95901109`，2026-12-17T05:03:39Z） | ✅ commit `1df9147c11ab` | 0.7.5–0.7.7 开发迭代合并发布：切会话位置还原重做（锚点+虚拟化分页加载+手势放手）；时间线大纲悬停静默预加载与斜向 180ms 防误触；设置页 GitHub Star 按钮与诊断日志开关/导出；README/DETAIL/市场描述/locale 同步；打包前把 `lib/*.bak*` 移出发布目录 |
 
 ## 当前待办
 
