@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Star button mock</title>
+<style>
+:root{
+  --dsw-alias-label-primary:#f5f6f8;
+  --dsw-alias-label-secondary:#a6acb8;
+  --dsw-alias-label-tertiary:#7c8290;
+  --dsw-alias-border-l2:rgba(255,255,255,.10);
+  --dsw-alias-bg-layer-1:#16181d;
+  --dsw-alias-bg-layer-2:rgba(255,255,255,.08);
+  --dsw-alias-bg-base:#0f1115;
+  --dsw-alias-brand-primary:#6b9cff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d11;color:var(--dsw-alias-label-primary);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.shell{display:flex;min-height:100vh}
+.rail{width:220px;flex:none;padding:28px 16px;border-right:1px solid rgba(255,255,255,.06);background:#0d0f13}
+.rail h1{font-size:15px;font-weight:600;margin:0 0 22px 8px;color:#cfd4de}
+.railItem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#8f96a3;font-size:13px;margin-bottom:4px}
+.railItem.on{background:rgba(255,255,255,.07);color:#f5f6f8}
+.railIcon{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#5B8DEF,#2F4FA8);flex:none}
+.main{flex:1;padding:36px 48px;max-width:860px}
+.ap-page{max-width:720px;padding:8px 0 24px;color:var(--dsw-alias-label-primary)}
+.ap-pageHead{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:24px}
+.ap-pageTitle{font-size:20px;line-height:28px;font-weight:600}
+.ap-pageDesc{color:var(--dsw-alias-label-secondary);margin-top:8px;font-size:13px;line-height:20px}
+.ap-pageVersion{color:var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary));margin-top:6px;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;opacity:.7}
+.ap-card{border:.5px solid var(--dsw-alias-border-l2);border-radius:12px;overflow:hidden;background:var(--dsw-alias-bg-layer-1, transparent)}
+.ap-card .ap-row{padding:16px 20px}
+.ap-page .ap-row{display:block}
+.ap-row{border-bottom:.5px solid var(--dsw-alias-border-l2);padding:16px 0;color:var(--dsw-alias-label-primary)}
+.ap-row:last-child{border-bottom:none}
+.ap-rowLabel{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary)}
+.ap-rowHint{color:var(--dsw-alias-label-secondary);margin-top:4px;font-size:12px;line-height:18px}
+.ap-page .ap-side{flex-direction:column;align-items:stretch;gap:14px;margin-top:12px;display:flex}
+.ap-seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--dsw-alias-bg-layer-2, rgba(127,127,127,.14));width:fit-content}
+.ap-segBtn{appearance:none;border:none;background:transparent;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px;padding:3px 10px;border-radius:7px;cursor:pointer}
+.ap-segBtn[data-on]{background:var(--dsw-alias-bg-layer-1, rgba(127,127,127,.26));color:var(--dsw-alias-label-primary);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.ap-switch{appearance:none;border:none;padding:0;margin:0;width:36px;height:20px;border-radius:999px;background:var(--dsw-alias-border-l2, rgba(127,127,127,.4));position:relative;cursor:pointer;flex:none}
+.ap-switch[aria-checked="true"]{background:var(--dsw-alias-label-primary, #f9fafb)}
+.ap-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--dsw-alias-bg-base, #0f1115);transition:transform .16s ease}
+.ap-switch[aria-checked="true"] .ap-knob{transform:translateX(16px)}
+.ap-slider{display:flex;align-items:center;gap:10px}
+.ap-range{appearance:none;-webkit-appearance:none;width:120px;height:4px;border-radius:999px;background:var(--dsw-alias-border-l2, rgba(127,127,127,.4));cursor:pointer;outline:none}
+.ap-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--dsw-alias-label-primary, #f9fafb);border:2px solid var(--dsw-alias-bg-base, #0f1115);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.ap-speedVal{min-width:52px;text-align:right;font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
+
+/* ── star button ── */
+.ap-starBtn{
+  appearance:none;display:inline-flex;align-items:center;gap:7px;flex:none;
+  height:32px;padding:0 12px 0 10px;border-radius:999px;cursor:pointer;
+  font-size:12.5px;line-height:1;font-weight:500;white-space:nowrap;
+  color:var(--dsw-alias-label-primary);
+  border:.5px solid var(--dsw-alias-border-l2);
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.28);
+  transition:background .16s ease,border-color .16s ease,transform .12s ease,box-shadow .16s ease;
+}
+.ap-starBtn:hover{border-color:rgba(255,255,255,.24);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px rgba(0,0,0,.35)}
+.ap-starBtn:active{transform:translateY(1px)}
+.ap-starBtn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.ap-starBtn svg{width:15px;height:15px;display:block;flex:none;fill:currentColor;color:#f6c453}
+.ap-starBtn:hover svg{color:#ffd66b}
+.ap-starCount{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;font-size:12px;line-height:1}
+.ap-starBtn .ap-starLabel{color:var(--dsw-alias-label-primary)}
+.ap-starBtn:hover .ap-starCount{color:var(--dsw-alias-label-primary)}
+/* star-on (already starred) */
+.ap-starBtn[data-starred]{border-color:rgba(246,196,83,.45);background:linear-gradient(180deg,rgba(246,196,83,.18),rgba(246,196,83,.06))}
+.ap-starBtn[data-starred] .ap-starLabel{color:#ffd66b}
+@media (prefers-color-scheme: light){
+  :root{--dsw-alias-label-primary:#1c1f26;--dsw-alias-label-secondary:#5b6372;--dsw-alias-label-tertiary:#8b93a2;--dsw-alias-border-l2:rgba(15,20,30,.12);--dsw-alias-bg-layer-1:#f6f7f9;--dsw-alias-bg-layer-2:rgba(15,20,30,.06);--dsw-alias-bg-base:#ffffff}
+  body{background:#eef0f4}
+  .rail{background:#f7f8fa;border-right-color:rgba(15,20,30,.06)}
+  .rail h1{color:#3a4150}
+  .railItem{color:#6b7383}
+  .railItem.on{background:rgba(15,20,30,.06);color:#1c1f26}
+  .ap-starBtn{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.6));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(15,20,30,.10)}
+  .ap-starBtn:hover{background:linear-gradient(180deg,#fff,rgba(255,255,255,.8));border-color:rgba(15,20,30,.22)}
+  .ap-starBtn svg{color:#e8a93a}
+  .ap-starBtn[data-starred]{border-color:rgba(232,169,58,.5);background:linear-gradient(180deg,rgba(255,236,190,.7),rgba(255,244,214,.35))}
+  .ap-starBtn[data-starred] .ap-starLabel{color:#a8700f}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="rail">
+    <h1>设置</h1>
+    <div class="railItem"><span class="railIcon"></span>通用</div>
+    <div class="railItem on"><span class="railIcon"></span>回答固定与滚动</div>
+    <div class="railItem"><span class="railIcon"></span>插件</div>
+  </div>
+  <div class="main">
+    <div class="ap-page">
+      <div class="ap-pageHead">
+        <div>
+          <div class="ap-pageTitle">回答固定与滚动</div>
+          <div class="ap-pageDesc">让回答区域固定在开头、平滑滚动，并把箭头和时间线做得更好看、更好用。</div>
+          <div class="ap-pageVersion">v0.7.5</div>
+        </div>
+        <button class="ap-starBtn" type="button" aria-label="在 GitHub 上给这个插件点 Star">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.02 6.6.9-4.8 4.62 1.18 6.55L12 17.5l-5.88 3.19L7.3 14.14 2.5 9.52l6.6-.9L12 2.6z"/></svg>
+          <span class="ap-starLabel">Star</span>
+          <span class="ap-starCount">128</span>
+        </button>
+      </div>
+      <div class="ap-card">
+        <div class="ap-row">
+          <div class="ap-rowLabel">滚动模式</div>
+          <div class="ap-rowHint">回开头：答完平滑滚回答案开头。固定开头：流式输出时把开头钉在顶部，点箭头平滑滚到底部并继续跟随。</div>
+          <div class="ap-side"><div class="ap-seg"><button class="ap-segBtn" data-on>固定开头</button><button class="ap-segBtn">回开头</button><button class="ap-segBtn">关闭</button></div></div>
+        </div>
+        <div class="ap-row">
+          <div class="ap-rowLabel">落点目标</div>
+          <div class="ap-rowHint">滚动到哪个位置。</div>
+          <div class="ap-side"><div class="ap-seg"><button class="ap-segBtn" data-on>回答开头</button><button class="ap-segBtn">问题开头</button></div></div>
+        </div>
+        <div class="ap-row">
+          <div class="ap-rowLabel">箭头样式</div>
+          <div class="ap-rowHint">液态玻璃：通透的磨砂玻璃。霜面：更不透明。</div>
+          <div class="ap-side"><div class="ap-seg"><button class="ap-segBtn" data-on>液态玻璃</button><button class="ap-segBtn">霜面</button><button class="ap-segBtn">纯色</button></div></div>
+        </div>
+      </div>
+      <div class="ap-card" style="margin-top:16px">
+        <div class="ap-row">
+          <div class="ap-rowLabel">流式平滑跟尾</div>
+          <div class="ap-rowHint">流式输出时把 DSH 每次刷新的跳跃改成平滑上滑。</div>
+          <div class="ap-side"><button class="ap-switch" aria-checked="true"><span class="ap-knob"></span></button></div>
+        </div>
+        <div class="ap-row">
+          <div class="ap-rowLabel">平滑时长</div>
+          <div class="ap-rowHint">每次跳跃被摊平的时间长度；补偿位移有上限，不会越调越滞后。</div>
+          <div class="ap-side"><div class="ap-slider"><input class="ap-range" type="range" min="60" max="360" step="20" value="140"><span class="ap-speedVal">140 ms</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -14,7 +14,7 @@ The landing spot can be the answer start or the current question; long questions
 
 ## Switching away and back
 
-On return, the plugin only re-lands a session **it** was driving: one that had finished and been landed on its answer start, or one still streaming at the moment you left (it finishes in the background, so the return should follow the setting). A session you scrolled somewhere yourself, and any session the plugin never touched, is handed to DSH's own restore. After returning, any wheel or touch gesture makes the plugin abandon that landing immediately and hand the session back to you; later switches will not pull it back again.
+On return, the plugin remembers the reading position you left (whether after an answer landing, while streaming, or where you manually scrolled or jumped via the outline) and records it relative to an anchor row. If that history row is not mounted yet on return (DSH's virtualized paging), it hides the not-yet-ready content and automatically clicks DSH's "Load earlier" control until the anchor row is mounted, then lands back at the exact position — avoiding a wrong jump to the conversation tail. After returning, any wheel or touch gesture makes the plugin abandon that landing immediately and hand the session back to you; later switches will not pull it back again. In Off mode all scrolling is handed back to DSH.
 
 ## A breathing arrow
 
@@ -28,7 +28,12 @@ The jump-to-bottom button and the timeline card become a macOS-27-style liquid-g
 
 A separate switch. Turn it on and hovering one of the right-hand timeline's turn marks pops up a card: the **top** is the question you sent that turn (clamped to two lines, ending in `...`); **below** are the answer's section headings (H1–H6, indented by level), falling back to paragraph openings when there are no headings — single line, ending in `...`. The question and every entry are clickable and glide to their position with an adjustable speed (the "outline glide duration" slider, 0–1200ms, leftmost = instant). Keep the cursor on the card to click several in a row; it fades out when you move away.
 
-**First-hover delay** (new in 0.7.4): when sliding in from the session list, the pointer must rest on the first mark for the duration set by the "first-hover delay" slider (400ms by default, 0–1500ms, 0 = instant) before the card opens, so merely passing over doesn't trigger it — sliding away during the wait cancels the open. Once the card is open, moving to another mark opens it **instantly**, as before; leaving the rail and the card entirely for 600ms re-arms the delay, so the next visit waits again.
+**First-hover delay** (new in 0.7.4, enhanced in 0.7.7): when sliding in from the session list, the pointer must rest on the first mark for the duration set by the "first-hover delay" slider (400ms by default, 0–1500ms, 0 = instant) before the card opens, so merely passing over doesn't trigger it — sliding away during the wait cancels the open. Once the card is open, moving to another mark requires resting on the target mark for 180ms before switching (so moving diagonally doesn't accidentally trigger adjacent turn marks); leaving the rail and the card entirely for 600ms re-arms the delay, so the next visit waits again. Hovering an older unloaded turn silently preloads its full outline via DSH; clicking loads that page of history first, then jumps.
+
+## Extras on the settings page
+
+- The **Star** button at the top-right of the settings page shows the GitHub star count and opens the repository; you can star it directly.
+- The **Diagnostic logs** switch at the bottom is off by default. When enabled, it records diagnostic events for scrolling, session switching and position restoring, and shows an **Export diagnostic logs** button at the bottom-left. Exporting downloads `dsh-scroll-diag.txt`, clears the current capture and starts a fresh one for the next investigation.
 
 ![Timeline outline card in dark theme](outline-dark.png)
 
