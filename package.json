@@ -1,6 +1,6 @@
 {
   "name": "dsh-scroll-response",
-  "version": "0.7.10",
+  "version": "0.7.11",
   "description": "Three scroll modes (back-to-start / fixed-at-start / off), smooth animated scrolling with adjustable duration, a macOS-27-style liquid-glass jump-to-bottom arrow and turn-rail card (question + answer headings) with clickable, adjustable-speed glides, a configurable first-hover delay plus 180ms switch dwell so moving past the rail doesn't misfire, hover previews and silent preload for unloaded turns, position restore across session switches (anchor + history paging), a GitHub Star button, and a diagnostic-log toggle with export. Its own page in Settings with enable switches.",
   "type": "module",
   "main": "lib/index.js",

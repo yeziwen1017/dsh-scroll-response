@@ -36,6 +36,8 @@ A separate switch. Turn it on and hovering one of the right-hand timeline's turn
 
 **Outline dismissal** (new in 0.7.9): the default keeps the card until `Esc` or a click outside; Auto-hide on leave closes it once the pointer has been away for the Auto-hide delay (200–3000 ms, default 800 ms), and coming back to the card cancels the close. Only the card opened from the arrow capsule is affected.
 
+**Entrance motion** (polished in 0.7.11): the card grows out of its own anchor — the hovered rail mark's centre for the timeline card, the arrow's centre for the arrow card — using a 0.32 s springy scale (0.92 → 1) with a 0.2 s fade; rows then rise in sequence at 14 ms intervals (staggered up to 8 rows). Switching between rail marks plays only a light 0.18 s transition instead of replaying the full entrance; scroll-spy rebuilds while scrolling do not animate either. All of it is turned off when the system Reduce Motion setting is on.
+
 **Settings appear by choice**: Move & fade shows only the move duration and Fade in place only the fade duration; On hover reveals Collapse delay; Auto-hide on leave reveals Auto-hide delay.
 
 ## Extras on the settings page
