@@ -130,7 +130,7 @@
 | 0.7.11 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.11.tgz`，shasum `88a64ad1`），待 stage publish / Approve | ✅ commit `60404cadf465` | 优化大纲入场动效：卡片从锚点（时间线标记 / 箭头中心）弹簧缩放+淡入、条目 14ms 错峰上浮；时间线标记切换改为 0.18s 轻量过渡不再重播入场；scroll-spy 换轮不动画 |
 | 0.7.12 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.12.tgz`，shasum `fe655fad`），待 stage publish / Approve | ✅ commit `e1d0fd86dbcc` | 大纲出入场改为「从锚点弹出、缩回锚点」的形变：卡片从箭头按钮中心 / 时间线标记中心以圆点弹出（scale 0.05 → 0.32，圆角 50% 的圆形）再过渡回 14px 圆角并回弹到原尺寸；关闭反向收缩、靠近锚点时收成圆形继续缩进按钮/标记淡出；时间线标记切换仍 0.18s 轻量过渡，scroll-spy 换轮与减少动态效果不动画 |
 | 0.7.13 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.13.tgz`，shasum `181f9c66`），待 stage publish / Approve | ✅ commit `f61a43f8e28f` | 修复大纲出入场动画「卡顿」：多关键帧动画的 `cubic-bezier` 逐段生效导致每段都是「急起→急停」的停顿感，改为整段一条连续缓动曲线——把 scale/border-radius 按 4% 步长采样成 27 个线性关键帧（scale 0.05→0.32→1.012→1，圆角 50%→14px 平滑过渡），`animation-timing-function: linear` 播放；关闭动画同样处理；视觉轨迹与时长（0.42s / 0.4s）不变 |
-| 0.7.14 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.14.tgz`，shasum `5e6ab6a4`），待 stage publish / Approve | ✅ commit `TBD` | 回到 0.7.11 的入场动效（撤掉 0.7.12 的锚点形变与 0.7.13 的线性采样），新增大纲退场动效：关闭卡片时把入场动画倒着播（0.2s 淡出 + 0.32s 缩回 0.92、下移 6px），播完再移除卡片；时间线标记切换 / scroll-spy 换轮快速替换不播退场；文档中英同步 |
+| 0.7.14 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.14.tgz`，shasum `5e6ab6a4`），待 stage publish / Approve | ✅ commit `090f17173b02` | 回到 0.7.11 的入场动效（撤掉 0.7.12 的锚点形变与 0.7.13 的线性采样），新增大纲退场动效：关闭卡片时把入场动画倒着播（0.2s 淡出 + 0.32s 缩回 0.92、下移 6px），播完再移除卡片；时间线标记切换 / scroll-spy 换轮快速替换不播退场；文档中英同步 |
 
 ## 当前待办
 
