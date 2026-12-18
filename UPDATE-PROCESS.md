@@ -128,6 +128,7 @@
 | 0.7.9 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.9.tgz`，shasum `a0af63a2`），待 stage publish / Approve | ✅ commit `cb6857442982` | 箭头胶囊大纲的可调项（合并 0.7.8 的胶囊大纲）：胶囊出现方式（悬停展开 / 自动展开，大纲加载好自动展开）、移开后恢复延迟滑块（0–1500ms）、大纲消失方式（默认 / 离开后自动消失）与离开后消失延迟滑块（200–3000ms）；设置页按选择只显示对应滑块（位移淡入/原地渐隐、悬停展开/自动展开、默认/离开后自动消失）；README/DETAIL 中英同步 |
 | 0.7.10 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.10.tgz`，shasum `b8826484`），待 stage publish / Approve | ✅ commit `3ccab4f497d1` | 修复胶囊退出动画：滚到底部时，展开的胶囊先按展开曲线反向收缩回圆形箭头（右边缘钉住、三横线反向收回），落地后按出现动画的设置消失；修复悬停展开时退出 ghost 用旧尺寸导致整条胶囊直接向右横移淡出的问题 |
 | 0.7.11 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.11.tgz`，shasum `88a64ad1`），待 stage publish / Approve | ✅ commit `60404cadf465` | 优化大纲入场动效：卡片从锚点（时间线标记 / 箭头中心）弹簧缩放+淡入、条目 14ms 错峰上浮；时间线标记切换改为 0.18s 轻量过渡不再重播入场；scroll-spy 换轮不动画 |
+| 0.7.12 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.12.tgz`，shasum `fe655fad`），待 stage publish / Approve | ✅ commit `PENDING` | 大纲出入场改为「从锚点弹出、缩回锚点」的形变：卡片从箭头按钮中心 / 时间线标记中心以圆点弹出（scale 0.05 → 0.32，圆角 50% 的圆形）再过渡回 14px 圆角并回弹到原尺寸；关闭反向收缩、靠近锚点时收成圆形继续缩进按钮/标记淡出；时间线标记切换仍 0.18s 轻量过渡，scroll-spy 换轮与减少动态效果不动画 |
 
 ## 当前待办
 
