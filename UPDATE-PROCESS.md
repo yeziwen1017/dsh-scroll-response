@@ -126,6 +126,7 @@
 | 0.7.7 | ✅ 已上线（stage publish → Approve，shasum `95901109`，2026-12-17T05:03:39Z） | ✅ commit `1df9147c11ab` | 0.7.5–0.7.7 开发迭代合并发布：切会话位置还原重做（锚点+虚拟化分页加载+手势放手）；时间线大纲悬停静默预加载与斜向 180ms 防误触；设置页 GitHub Star 按钮与诊断日志开关/导出；README/DETAIL/市场描述/locale 同步；打包前把 `lib/*.bak*` 移出发布目录 |
 | 0.7.8 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.8.tgz`，shasum `e2e00a85`），待 stage publish / Approve（npm 登录态失效，需重新 web login） | ✅ commit `9653bdc99b16` | 箭头按钮上的大纲：悬停跳转箭头向左展开成胶囊 + 三横线按钮，点开钉在箭头上方的大纲浮层（当前轮问题 + 回答标题，scroll-spy 随视口顶部切换，Esc/点外面/再点关闭）；滚到底部时展开的胶囊先从左向右收拢回圆形箭头再淡出（退出 ghost 动画）；README/DETAIL 中英同步 |
 | 0.7.9 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.9.tgz`，shasum `a0af63a2`），待 stage publish / Approve | ✅ commit `cb6857442982` | 箭头胶囊大纲的可调项（合并 0.7.8 的胶囊大纲）：胶囊出现方式（悬停展开 / 自动展开，大纲加载好自动展开）、移开后恢复延迟滑块（0–1500ms）、大纲消失方式（默认 / 离开后自动消失）与离开后消失延迟滑块（200–3000ms）；设置页按选择只显示对应滑块（位移淡入/原地渐隐、悬停展开/自动展开、默认/离开后自动消失）；README/DETAIL 中英同步 |
+| 0.7.10 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.10.tgz`，shasum `b8826484`），待 stage publish / Approve | ✅ commit `PENDING` | 修复胶囊退出动画：滚到底部时，展开的胶囊先按展开曲线反向收缩回圆形箭头（右边缘钉住、三横线反向收回），落地后按出现动画的设置消失；修复悬停展开时退出 ghost 用旧尺寸导致整条胶囊直接向右横移淡出的问题 |
 
 ## 当前待办
 
