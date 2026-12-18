@@ -32,6 +32,12 @@ A separate switch. Turn it on and hovering one of the right-hand timeline's turn
 
 **Outline on the arrow button**: with the Timeline outline card switch on, hovering the bottom-right jump arrow widens it into a capsule that reveals a three-bar button; clicking it opens a **pinned outline popover above the arrow** (this turn's question + the answer's headings, click any row to glide there). The popover stays open while you scroll the conversation and swaps its rows for whichever turn is at the top of the viewport (scroll-spy); click the three-bar button again, press `Esc`, or click outside to close — after `Esc` focus returns to the three-bar button. Clicking the arrow itself still jumps to the bottom. If the arrow vanishes while the capsule is expanded (scrolling to the bottom), the capsule first collapses left→right back into the round arrow with its right edge pinned, then fades out. The popover is capped at 70% of the viewport height and scrolls inside when the list is longer.
 
+**Capsule reveal** (new in 0.7.9): the default On hover widens the arrow into a capsule and reveals the three-bar button on hover; after the pointer leaves, the capsule lingers for the Collapse delay (0–1500 ms, default 0 = immediately) before collapsing back into the round arrow. Automatic instead opens the capsule by itself once the outline is loaded — no hover needed — and at the bottom it collapses into the arrow first, then disappears with the configured appearance animation.
+
+**Outline dismissal** (new in 0.7.9): the default keeps the card until `Esc` or a click outside; Auto-hide on leave closes it once the pointer has been away for the Auto-hide delay (200–3000 ms, default 800 ms), and coming back to the card cancels the close. Only the card opened from the arrow capsule is affected.
+
+**Settings appear by choice**: Move & fade shows only the move duration and Fade in place only the fade duration; On hover reveals Collapse delay; Auto-hide on leave reveals Auto-hide delay.
+
 ## Extras on the settings page
 
 - The **Star** button at the top-right of the settings page shows the GitHub star count and opens the repository; you can star it directly.

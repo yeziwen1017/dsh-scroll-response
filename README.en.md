@@ -72,8 +72,14 @@ The "Scroll Response" section of the settings panel; changes take effect immedia
 | Outline scroll duration `outlineScrollMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
 | Card text colour `outlineTextColor` | Auto | Auto / White / Dark |
 | First-hover delay `outlineHoverDelay` | 400 ms | 0–1500 ms (step 50), 0 = instant; the pointer must rest on a mark for the set duration before the card opens, moving between marks is instant once open, leaving the rail for 600ms re-arms the delay |
+| Capsule reveal `pillReveal` | On hover | On hover / Automatic; in Automatic mode the capsule opens by itself once the outline is loaded, and collapses back into the arrow before disappearing at the bottom |
+| Collapse delay `pillLeaveMs` | 0 ms | 0–1500 ms (step 50), shown only for On hover; how long the capsule lingers after the pointer leaves before collapsing back into the round arrow, 0 = immediately |
+| Outline dismissal `outlineClose` | Default | Default / Auto-hide on leave (only for the card opened from the arrow capsule) |
+| Auto-hide delay `outlineLeaveMs` | 800 ms | 200–3000 ms (step 100), shown only for Auto-hide on leave |
 
 Settings are stored in `localStorage` under `dsh-scroll-response.config`, with missing fields auto-filled by defaults; the UI follows DSH's display language (中文 / English).
+
+Paired sliders in the settings page appear only for the matching choice: Move & fade shows just the move duration, Fade in place shows just the fade duration; On hover reveals Collapse delay; Auto-hide on leave reveals Auto-hide delay.
 
 ## Timeline outline card
 
@@ -101,6 +107,8 @@ Because "if there are headings, list only headings and never mix in paragraphs",
 
 With the Timeline outline card switch on, the bottom-right jump arrow becomes a capsule: hovering expands a three-bar button, and clicking it opens a **pinned outline popover above the arrow** (this turn's question + the answer's headings; click a row to glide there).
 
+- The default Capsule reveal is On hover: the arrow widens left into a capsule and reveals the three-bar outline button; after the pointer leaves, the capsule lingers for the Collapse delay before collapsing back into the round arrow (0 ms by default = immediately). Or pick Automatic: the capsule opens by itself once the outline is loaded, no hover needed.
+- Outline dismissal can be Auto-hide on leave: the card closes once the pointer has been away from it for the Auto-hide delay; while the pointer is on the card it stays open.
 - The popover stays put: scrolling the conversation keeps it open and swaps its rows for whichever turn is at the top of the viewport (scroll-spy).
 - Click the three-bar button again, press `Esc`, or click outside to close; after `Esc` focus returns to the three-bar button, so `Enter` / Space reopens it.
 - Clicking the arrow itself still jumps to the bottom.
