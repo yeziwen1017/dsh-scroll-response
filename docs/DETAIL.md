@@ -48,6 +48,12 @@ A separate switch. Turn it on and hovering one of the right-hand timeline's turn
 
 **Settings appear by choice**: Move & fade shows only the move duration and Fade in place only the fade duration; On hover reveals Collapse delay; Auto-hide on leave reveals Auto-hide delay.
 
+## Sidebar capsule and DSH workspace liquid-glass effects
+
+**Sidebar capsule** (new in 0.7.22, refined in 0.7.30): session rows and workspace-folder rows in the left "Workspaces" sidebar share one `ap-outlineCapsule ap-sideCapsule` glass capsule (`createSidebarCapsule`, same spring as the outline capsule: stiffness 520, damping 31, stretching along the travel direction). As the pointer moves between rows the capsule glides to the new row; while it rests on a non-selected row, the selected session shows DSH's own selected shadow again (`data-ap-capaway`), so two rows are never highlighted at once. While the sidebar scrolls the capsule freezes at its on-screen position (`cap.freeze()`) instead of following the list; 140 ms after the scroll stops, `document.elementFromPoint` decides whether there is a row under the pointer — if so it glides there, otherwise it stays. When the pointer leaves the sidebar the capsule fades and shrinks at its last position (`--ap-cap-k` 1→0.7, opacity→0, 0.16 s), then 180 ms later it springs back onto the selected session and fades in from a slight bounce; leaving from the selected row itself keeps the capsule in place. `prefers-reduced-motion: reduce` drops all transitions.
+
+**DSH workspace liquid-glass effects** (formerly "DSH default-UI capsules", narrowed in 0.7.26): the `uiCapsule` switch. Under `html[data-ap-uiskin]` two appearance tweaks remain — a glass plate on the "More session views" button (`aria-label="更多会话视图"`) while hovered / expanded; and one shared `ap-menuCapsule` spring capsule (`createMenuCapsules` / `makeZoneCapsule`) behind the `menuitem*` / `option` rows of every `[role="menu"]` / `[role="listbox"]` popup, gliding between rows as the pointer moves. Composer popups (the "+" command list, the model and permission menus) are excluded and keep DSH's stock look. Appearance only — no click / selected logic is changed; turning the switch off removes `data-ap-uiskin` and disables the sidebar and menu capsules.
+
 ## Extras on the settings page
 
 - The **Star** button at the top-right of the settings page shows the GitHub star count and opens the repository; you can star it directly.
