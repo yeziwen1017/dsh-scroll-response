@@ -20,6 +20,8 @@ On return, the plugin remembers the reading position you left (whether after an 
 
 The jump-to-bottom button and the timeline card become a macOS-27-style liquid-glass lens: an SVG `feDisplacementMap` builds a rounded-rect displacement field sized to the element, so the rim genuinely bends the content behind it — real refraction, not just blur — on top of boosted saturation and a Fresnel rim that is brighter on the top/left flanks. The filter order is blur first, displacement second: written the other way round the displacement hits a sharp backdrop and the following blur smears the bend away, leaving plain frost. There is also a sheen that sweeps across on hover, a glow that blooms from the cursor on press, and a two-colour focus ring. The entrance can be rise-and-fade or fade-in-place, each with its own duration slider along with the glide duration.
 
+**Button hover feedback** (new in 0.7.15): hovering the arrow or the three-bar button inside the capsule lifts it 2 px, deepens its shadow and darkens its fill by 8% over 150 ms ease-out, with a hand cursor; leaving reverses it on the same curve. There is no springy scale of the whole button any more. Because the lift moves the hit box with it, a cursor resting on the button's bottom 2 px would make `:hover` flip between raised, left, dropped and entered again, so the hover state is also mirrored in an attribute and only cleared once the pointer leaves the button's un-lifted resting box; all three styles and the capsule expansion share this feedback.
+
 | Dark | Light |
 | --- | --- |
 | ![](arrow-glass-dark.png) | ![](arrow-glass-light.png) |
