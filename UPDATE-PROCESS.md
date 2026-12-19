@@ -137,7 +137,7 @@
 | 0.7.18 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.18.tgz`，shasum `b2d8a936`），待 stage publish / Approve | ✅ commit `b5783e9e70bc` | 图标悬停胶囊重构：去掉 0.7.17 的 34px 图标圆斑（svg padding 撑大），改成共用一颗 24px 半透明玻璃圆形胶囊（0.5px 细高光边、内发光，34px 按钮内四周留 5px）；`corner-shape:round` 抵消 DSH 全局 squircle 圆角；指针在箭头↔三横线间切换时弹簧滑向新图标中心（刚度 520、阻尼 25），移动中沿方向拉长（上限 26%）、到位回弹；宽度过渡期间不追指针、transitionend 重读图标，focus-visible / 大纲打开时胶囊留在对应图标，退出 ghost 清掉胶囊；文档中英同步 |
 | 0.7.19 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.19.tgz`，shasum `4859f4b8`），待 stage publish / Approve | ✅ commit `94d211493620` | 图标悬停胶囊收紧：展开宽度 76→64px，两颗图标中心距 42→30px，两颗 24px 胶囊之间只留 6px 空隙；相关注释与 DETAIL 中英同步 |
 | 0.7.20 | ✅ 已上线（stage publish → Approve，shasum `94d4195b`，2026-12-19T11:26:31Z） | ✅ commit `aa2310c64766` | 胶囊弹簧阻尼 25→31（ζ 0.55→0.68）：大纲选中胶囊与图标胶囊的回弹过冲幅度从行程的约 13% 收到约 5%，仍保留轻微弹性；DETAIL 中英同步 |
-| 0.7.21 | ⏳ 本地已打包（dist/dsh-scroll-response-0.7.21.tgz，shasum `fb858de8`），待 stage publish / Approve | ⏳ 待推送 | 新默认效果：大纲卡片与按钮默认液态玻璃（`outlineStyle` 默认 glass），箭头/大纲透明度滑块默认 30（`arrowAlpha` 52→30、`outlineAlpha` 22→30），大纲默认开启（`outline` false→true）；首次安装用新默认，已改过设置的用户更新后原样保留（loadConfig 逐字段合并、启动零写入）；README 中英默认值表同步；首图 `preview.jpg` 换真实玻璃胶囊按钮 |
+| 0.7.21 | ✅ 已上线（stage publish → Approve，shasum `fb858de8`，2026-12-19T12:54:38Z） | ✅ commit `3082a550` | 新默认效果：大纲卡片与按钮默认液态玻璃（`outlineStyle` 默认 glass），箭头/大纲透明度滑块默认 30（`arrowAlpha` 52→30、`outlineAlpha` 22→30），大纲默认开启（`outline` false→true）；首次安装用新默认，已改过设置的用户更新后原样保留（loadConfig 逐字段合并、启动零写入）；README 中英默认值表同步；首图 `preview.jpg` 换真实玻璃胶囊按钮 |
 
 ## 当前待办
 
