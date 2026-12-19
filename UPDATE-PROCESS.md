@@ -136,6 +136,7 @@
 | 0.7.17 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.17.tgz`，shasum `13dc6f20`），待 stage publish / Approve | ✅ commit `29e89a39768a` | 箭头 / 胶囊图标悬停反馈：取消悬停时从左往右扫过的高光；指针所在的那颗图标（箭头 / 三横线）垫上一颗 34px 圆形半透明底（深色白 16%、浅色墨 8%，0.5px 细边）；`data-ap-lens` 随悬停镜像属性写入（2px 上移让底部边缘掉 `:hover` 时圆斑仍留在正确图标上），胶囊宽度过渡结束后 transitionend 按指针位置重读图标（展开中三横线会滑过静止指针）；退出 ghost 清掉属性；文档中英同步 |
 | 0.7.18 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.18.tgz`，shasum `b2d8a936`），待 stage publish / Approve | ✅ commit `b5783e9e70bc` | 图标悬停胶囊重构：去掉 0.7.17 的 34px 图标圆斑（svg padding 撑大），改成共用一颗 24px 半透明玻璃圆形胶囊（0.5px 细高光边、内发光，34px 按钮内四周留 5px）；`corner-shape:round` 抵消 DSH 全局 squircle 圆角；指针在箭头↔三横线间切换时弹簧滑向新图标中心（刚度 520、阻尼 25），移动中沿方向拉长（上限 26%）、到位回弹；宽度过渡期间不追指针、transitionend 重读图标，focus-visible / 大纲打开时胶囊留在对应图标，退出 ghost 清掉胶囊；文档中英同步 |
 | 0.7.19 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.19.tgz`，shasum `4859f4b8`），待 stage publish / Approve | ✅ commit `94d211493620` | 图标悬停胶囊收紧：展开宽度 76→64px，两颗图标中心距 42→30px，两颗 24px 胶囊之间只留 6px 空隙；相关注释与 DETAIL 中英同步 |
+| 0.7.20 | ⏳ 本地已打包（`dist/dsh-scroll-response-0.7.20.tgz`，shasum `94d4195b`），待 stage publish / Approve | ✅ commit `aa2310c64766` | 胶囊弹簧阻尼 25→31（ζ 0.55→0.68）：大纲选中胶囊与图标胶囊的回弹过冲幅度从行程的约 13% 收到约 5%，仍保留轻微弹性；DETAIL 中英同步 |
 
 ## 当前待办
 
