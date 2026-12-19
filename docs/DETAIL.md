@@ -42,6 +42,8 @@ A separate switch. Turn it on and hovering one of the right-hand timeline's turn
 
 **Exit motion** (new in 0.7.14): dismissing the outline card no longer snaps it out — the entrance plays in reverse: a 0.2 s fade plus a 0.32 s shrink-and-drop (1 → 0.92, 6 px down) before the card is removed. `Esc`, the hamburger again, a click outside, scrolling away and auto-hide on leave all use this exit; in-place rebuilds (rail mark switches, scroll-spy turn changes) still do not animate. With the system Reduce Motion setting on, the card closes at once.
 
+**Selection capsule** (new in 0.7.16): the active outline row — hovered or clicked — no longer gets a per-row tint; it sits on one translucent glass capsule with a thin 0.5 px highlight rim (brighter along the top). Moving between rows sends the capsule to the new row on a spring (stiffness 520, damping 25, ζ ≈ 0.55): while it travels it stretches along the direction of motion (scaleY grows with speed, up to 1.26, anchored at the leading edge), overshoots a little, then settles back to 1:1. A click pins it to that row; when the pointer leaves the list it returns there (or fades out if nothing was clicked). With reduced motion it snaps instead of sliding.
+
 **Settings appear by choice**: Move & fade shows only the move duration and Fade in place only the fade duration; On hover reveals Collapse delay; Auto-hide on leave reveals Auto-hide delay.
 
 ## Extras on the settings page
