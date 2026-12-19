@@ -11,7 +11,9 @@
 
 The character-by-character stutter of streaming output, the "snap" to the bottom when an answer ends, and the instant flash of jumps are all replaced with smooth animation. Streaming follow runs on the compositor via Web Animations, the rest on `requestAnimationFrame`, so on 120Hz / 144Hz displays the smoothness difference is especially clear. On top of that, scroll landing positions are rearranged (return to the answer's start when done), and the arrow and timeline are made better-looking and easier to use.
 
-![The outline card listing the question and its H2/H3 headings, with the liquid-glass jump arrow at bottom right](docs/preview.jpg)
+![Window mockup: the outline card listing the question and its H2/H3 headings (hovered row on a glass capsule), with the liquid-glass capsule button at bottom right (three-bar outline + jump-to-bottom arrow)](docs/preview.jpg)
+
+> Real UI screenshot (same version): ![Real UI: chat + outline card + capsule button at bottom right](docs/preview-real.jpg)
 
 ## Installation
 
@@ -37,7 +39,7 @@ Centered on "smoother scrolling", it reworks several rough spots in DSH's native
 - **Answer end: pinned to bottom → smooth return to answer start (core)** — Natively an answer ends at the bottom and long answers need a big manual scroll up; with this on, when you wait at the bottom, the answer smoothly scrolls back to its first line as soon as it ends, so you read from the top. Landing point can be "Answer start" or "Your question"; an overly long question auto-adjusts so both are visible.
 - **Switching away and back: return where you were reading (opt-in take-over)** — When you switch to another session and come back, the plugin remembers the reading position you left (whether after an answer landing, while streaming, or where you manually scrolled or jumped via the outline). It stores the position relative to an anchor row and, when needed, pages in earlier history automatically before landing back at the same place. The moment you touch the wheel or touch after returning, the plugin lets go and never pulls you back; in Off mode all scrolling is handed back to DSH.
 - **Scroll rhythm: follow or stay at the top, your choice (three modes)** — "Return to start": follow normally while generating, then smoothly return to the start when done; "Pin to start": pin the answer's start to the top while streaming, show the arrow only when content overflows, click it to smoothly scroll to the bottom and, if generation isn't finished, hand control back to DSH to keep following; "Off": the plugin never takes over scrolling, leaving DSH's default follow behaviour (the arrow and outline still work).
-- **Jump-to-bottom arrow: hard-pop button → liquid glass + smooth appearance** — The native arrow pops in and out abruptly; reworked into a translucent lens with frame-by-frame appearance animation (float up or fade out), with adjustable duration and post-click scroll speed; the higher the opacity, the deeper the glass in dark theme and the whiter it goes in light theme. If you dislike the glass look, switch to frosted glass or a near-native plain style. Hovering the arrow (or the three-bar button inside the capsule) lifts it 2 px, deepens its shadow and darkens its fill by 8% over 150 ms ease-out, with a hand cursor; leaving reverses it smoothly. A single 24 px translucent glass capsule (with a hairline highlight rim, sitting 5 px inside the 34 px button) slides to whichever icon is selected — the chevron or the three-bar button — stretching along its travel and springing back on arrival; the travelling hover sheen is gone.
+- **Jump-to-bottom arrow: hard-pop button → liquid glass + smooth appearance** — The native arrow pops in and out abruptly; reworked into a translucent lens with frame-by-frame appearance animation (float up or fade out), with adjustable duration, post-click scroll speed and opacity; the higher the opacity, the deeper the glass in dark theme and the whiter it goes in light theme. If you dislike the glass look, switch to frosted glass or a near-native plain style. Hovering the arrow (or the three-bar button inside the capsule) lifts it 2 px, deepens its shadow and darkens its fill by 8% over 150 ms ease-out, with a hand cursor; leaving reverses it smoothly. A single 24 px translucent glass capsule (with a hairline highlight rim, sitting 5 px inside the 34 px button) slides to whichever icon is selected — the chevron or the three-bar button — stretching along its travel and springing back on arrival; the travelling hover sheen is gone.
 - **Timeline navigation: plain text hint → clickable glass card** — Hover a turn's mark on the right-hand timeline to open a card with that turn's question on top and the answer's section headings below; click one to smoothly glide there; older unloaded turns show a preview, preload silently on hover, and clicking pages in that history first. Switchable between frosted and liquid glass, with adjustable opacity and text colour. **First-hover delay** (400ms by default, adjustable): when sliding in from the session list, the pointer must rest on a mark for the set duration before the card opens, avoiding accidental opens while merely passing over; once open, moving diagonally to another mark requires resting on the target for 180ms before switching (so adjacent turn marks are not triggered by accident), and leaving the rail for 600ms re-arms the delay.
 - **Outline inside the arrow: a hover-revealed three-bar button → a pinned outline popover** — With the Timeline outline card switch on, hovering the bottom-right jump arrow widens it into a capsule that reveals a three-bar button; click it to open a pinned outline popover above the arrow (this turn's question + the answer's headings, click any row to glide there). The popover stays open while you scroll the conversation and swaps its rows for whichever turn is at the top of the viewport (scroll-spy); click the three-bar button again, press `Esc`, or click outside to close. Clicking the arrow itself still jumps to the bottom. The active outline row sits on a translucent glass capsule that glides to the next row — stretching along the direction of travel while it moves, springing back on arrival, with a thin highlight rim.
 - **Extras on the settings page** — a GitHub Star button at the top-right shows the current star count and lets you star the repo directly; a Diagnostic logs switch at the bottom (off by default) records scroll, session-switch and position-restore diagnostics when enabled, showing an Export diagnostic logs button at the bottom-left; exporting clears the current capture and starts a fresh one.
@@ -60,15 +62,16 @@ The "Scroll Response" section of the settings panel; changes take effect immedia
 | Scroll mode `mode` | Back to start | Back to start / Pin to start (pins the start while streaming) / Off (leaves it to DSH) |
 | Landing point `target` | Answer start | Answer start / This turn's question (auto-adjusted for long questions) |
 | Arrow style `style` | Liquid glass | Liquid glass / Frosted glass / Plain |
+| Arrow opacity `arrowAlpha` | 30% | 0–100%, shown only for Liquid glass; higher is more opaque |
 | Appearance animation `anim` | Move & fade | Move & fade / Fade in place |
 | Move animation duration `moveMs` | 220 ms | 60–1200 ms (step 40) |
 | Fade animation duration `fadeMs` | 180 ms | 60–1200 ms (step 40) |
 | Arrow scroll duration `returnMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
 | Streaming smooth follow `smooth` | Off | Independent switch, available in Back to start and Off, mutually exclusive with Pin to start |
 | Smooth duration `smoothMs` | 140 ms | 60–360 ms (step 20) |
-| Timeline outline card `outline` | Off | Independent switch |
-| Card style `outlineStyle` | Frosted glass | Frosted glass / Liquid glass |
-| Card opacity `outlineAlpha` | 22% | 5–80% |
+| Timeline outline card `outline` | On | Independent switch |
+| Card style `outlineStyle` | Liquid glass | Liquid glass / Frosted glass |
+| Card opacity `outlineAlpha` | 30% | 0–100%, shown only for Liquid glass; higher is more opaque |
 | Outline scroll duration `outlineScrollMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
 | Card text colour `outlineTextColor` | Auto | Auto / White / Dark |
 | First-hover delay `outlineHoverDelay` | 400 ms | 0–1500 ms (step 50), 0 = instant; the pointer must rest on a mark for the set duration before the card opens, moving between marks is instant once open, leaving the rail for 600ms re-arms the delay |
@@ -79,17 +82,17 @@ The "Scroll Response" section of the settings panel; changes take effect immedia
 
 Settings are stored in `localStorage` under `dsh-scroll-response.config`, with missing fields auto-filled by defaults; the UI follows DSH's display language (中文 / English).
 
-Paired sliders in the settings page appear only for the matching choice: Move & fade shows just the move duration, Fade in place shows just the fade duration; On hover reveals Collapse delay; Auto-hide on leave reveals Auto-hide delay.
+Paired sliders in the settings page appear only for the matching choice: Liquid glass (arrow) reveals Arrow opacity; Move & fade shows just the move duration, Fade in place shows just the fade duration; Liquid glass (card) reveals Card opacity; On hover reveals Collapse delay; Auto-hide on leave reveals Auto-hide delay.
 
 ## Timeline outline card
 
 The turn's question on top, the answer's section headings below — click any row to glide there.
 
-![Timeline outline card in dark theme: the question on top, H2/H3 heading rows below](docs/outline-dark.png)
+![Timeline outline card in dark theme: the question on top, H2/H3 heading rows below, the hovered row on a glass capsule](docs/outline-dark.png)
 
 Equally readable in light theme:
 
-![Timeline outline card in light theme: with no headings it falls back to paragraph openings marked with a dot](docs/outline-light.png)
+![Timeline outline card in light theme: the question on top, H2 heading rows below, the hovered row on a glass capsule](docs/outline-light.png)
 
 ### Where the leading marks come from
 

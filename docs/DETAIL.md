@@ -1,4 +1,4 @@
-![The timeline outline card: the turn's question on top, the answer's section headings listed below it by H2/H3 level and clickable to jump; the liquid-glass one-click jump-to-bottom arrow sits at bottom right](preview.jpg)
+![Window mockup: the timeline outline card with the turn's question on top, the answer's section headings listed below by H2/H3 level and clickable to jump; the hovered row on a glass capsule, and the liquid-glass capsule button at bottom right (three-bar outline + one-click jump-to-bottom arrow)](preview.jpg)
 
 # Scroll response
 
