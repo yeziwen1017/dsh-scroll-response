@@ -153,7 +153,7 @@
 | 0.7.34 | ⏳ 未发布（本地开发） | — | 侧边栏全局面板胶囊（`[data-sidebar-scrollport] > nav`，`data-ap-panelcapsule`）并与工作区胶囊联动：进入面板工作区胶囊淡出 + `data-ap-capaway` 恢复选中阴影，进入工作区面板胶囊淡出 + `data-ap-panelaway`，面板条目 `button[aria-current]` 为激活条目，`snapTo` 直落；面板滚动 `freeze()` + 140ms 后 `elementFromPoint` 跟随；排除悬停出现的 unpin 按钮 |
 | 0.7.35 | ⏳ 未发布（本地开发） | — | 胶囊 hover-intent：`makeOutlineCapsule` 加 `opts.settle`（`CAPSULE_SETTLE_MS` 100ms）与 `opts.onMove`，`hoverTo()` 停留判定 + `pointermove` 记录 `lastMoveAt`（70ms 内继续移动则顺延 50ms 复查），侧边栏 / 面板 / 设置导航 / 大纲卡四处接入；`markAwayFor` 改由 `onMove` 触发；掠过行不再误触发胶囊移动 |
 | 0.7.36 | ⏳ 未发布（本地开发） | — | hover-intent 提速：`CAPSULE_SETTLE_MS` 100→30ms，静止判定 70→20ms、复查间隔 50→15ms；指针停住后约 30ms 内提交（实测 pointerover→胶囊开始移动 44–106ms，之前 156–187ms）；防误触发仍有效（连续 pointermove 时不提交，停下才移动） |
-| 0.8.0 | ⏳ 未发布（本地开发） | — | 扫行时胶囊立即跟随：`pointerover` 用 `lastX` / `lastY`（`pointermove` 记录）判断方向，`|dy| > |dx|` 视为沿列表上下扫行，跳过 dwell 直接 `moveTo`；扫行期间换用更硬的弹簧 `K_SWEEP` 3000 / `C_SWEEP` 75（约 350ms），其余仍走 30ms 停留判定；斜向离开不误触仍有效 |
+| 0.8.0 | ✅ 已上线（stage publish → Approve，shasum `11cf0e18`，2026-12-20T05:40:32Z） | ✅ commit `190eab226aba` | 扫行时胶囊立即跟随：`pointerover` 用 `lastX` / `lastY`（`pointermove` 记录）判断方向，`|dy| > |dx|` 视为沿列表上下扫行，跳过 dwell 直接 `moveTo`；扫行期间换用更硬的弹簧 `K_SWEEP` 3000 / `C_SWEEP` 75（约 350ms），其余仍走 30ms 停留判定；斜向离开不误触仍有效 |
 
 ## 当前待办
 
