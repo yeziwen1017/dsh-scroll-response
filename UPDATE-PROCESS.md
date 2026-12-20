@@ -154,6 +154,9 @@
 | 0.7.35 | ⏳ 未发布（本地开发） | — | 胶囊 hover-intent：`makeOutlineCapsule` 加 `opts.settle`（`CAPSULE_SETTLE_MS` 100ms）与 `opts.onMove`，`hoverTo()` 停留判定 + `pointermove` 记录 `lastMoveAt`（70ms 内继续移动则顺延 50ms 复查），侧边栏 / 面板 / 设置导航 / 大纲卡四处接入；`markAwayFor` 改由 `onMove` 触发；掠过行不再误触发胶囊移动 |
 | 0.7.36 | ⏳ 未发布（本地开发） | — | hover-intent 提速：`CAPSULE_SETTLE_MS` 100→30ms，静止判定 70→20ms、复查间隔 50→15ms；指针停住后约 30ms 内提交（实测 pointerover→胶囊开始移动 44–106ms，之前 156–187ms）；防误触发仍有效（连续 pointermove 时不提交，停下才移动） |
 | 0.8.0 | ✅ 已上线（stage publish → Approve，shasum `11cf0e18`，2026-12-20T05:40:32Z） | ✅ commit `190eab226aba`（文档 `6dd7faf784d7`） | 扫行时胶囊立即跟随：`pointerover` 用 `lastX` / `lastY`（`pointermove` 记录）判断方向，`|dy| > |dx|` 视为沿列表上下扫行，跳过 dwell 直接 `moveTo`；扫行期间换用更硬的弹簧 `K_SWEEP` 3000 / `C_SWEEP` 75（约 350ms），其余仍走 30ms 停留判定；斜向离开不误触仍有效 |
+| 0.8.1 | ⏳ 未发布（本地开发） | — | 所有胶囊动画统一成账户弹窗那套弹簧：删掉 0.8.0 的 `K_SWEEP` 3000 / `C_SWEEP` 75，侧边栏 / 面板 / 设置导航 / 大纲卡片改用 K 520 / C 31（ζ≈0.68），扫行仍跳过停留判定但不再弹射；菜单胶囊残影修复：`[data-ap-menuhost] [data-ap-menuitem]:hover / :focus-visible / [class*="optionActive"]` 强制 `background-color:transparent!important`，去掉宿主自身悬停底色（模型选择卡片、账户弹窗等），移动的玻璃胶囊成为唯一高亮 |
+| 0.8.2 | ⏳ 未发布（本地开发） | — | 选中胶囊换液态玻璃材质：低 alpha 底色 + backdrop blur 8→2.5px + `::before` 1px 色散玻璃边环（mask-composite）+ `::after` 斜向镜面高光带随 `--ap-sheen` 滑动 + 横向 squash（`scale(squash, 1+stretch)`），弹簧仍 520/31 |
+| 0.8.3 | ⏳ 未发布（本地开发） | — | 去掉 0.8.2 的斜向镜面高光带：删除 `.ap-outlineCapsule::after`（暗/亮两套）与 `--ap-sheen` 变量及 JS 里 5 处 setProperty，只保留清透底色 + 玻璃边环 + 内棱高光 |
 
 ## 当前待办
 
