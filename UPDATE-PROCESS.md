@@ -157,6 +157,8 @@
 | 0.8.1 | ⏳ 未发布（本地开发） | — | 所有胶囊动画统一成账户弹窗那套弹簧：删掉 0.8.0 的 `K_SWEEP` 3000 / `C_SWEEP` 75，侧边栏 / 面板 / 设置导航 / 大纲卡片改用 K 520 / C 31（ζ≈0.68），扫行仍跳过停留判定但不再弹射；菜单胶囊残影修复：`[data-ap-menuhost] [data-ap-menuitem]:hover / :focus-visible / [class*="optionActive"]` 强制 `background-color:transparent!important`，去掉宿主自身悬停底色（模型选择卡片、账户弹窗等），移动的玻璃胶囊成为唯一高亮 |
 | 0.8.2 | ⏳ 未发布（本地开发） | — | 选中胶囊换液态玻璃材质：低 alpha 底色 + backdrop blur 8→2.5px + `::before` 1px 色散玻璃边环（mask-composite）+ `::after` 斜向镜面高光带随 `--ap-sheen` 滑动 + 横向 squash（`scale(squash, 1+stretch)`），弹簧仍 520/31 |
 | 0.8.3 | ⏳ 未发布（本地开发） | — | 去掉 0.8.2 的斜向镜面高光带：删除 `.ap-outlineCapsule::after`（暗/亮两套）与 `--ap-sheen` 变量及 JS 里 5 处 setProperty，只保留清透底色 + 玻璃边环 + 内棱高光 |
+| 0.8.4 | ⏳ 未发布（本地开发） | — | 胶囊点击反馈：0–80ms 按下压扁 scale(.96,.94) + 按下点淡径向高光核 + 边缘高光变亮；80–220ms 从按下点扩散玻璃涟漪环（径向遮罩环带 + 冷/暖 conic 色散 + backdrop blur，扩到胶囊对角线，alpha .35→0）；220–380ms WAAPI 关键帧把 `--ap-press-x/y` 弹回 1（约 4% 过冲，300ms 峰值 1.043/1.037），`::before` 高光沿按下方向滑 2px 归位；`makeCapsulePress` 接 pointerdown（纯视觉），reduced-motion 跳过 |
+| 0.8.5 | ⏳ 未发布（本地开发） | — | 点击反馈回弹改为逐帧弹簧（按下 K 3200 / ζ .85，松开 K 1600 / ζ .42，过冲 ~1%），高光核 opacity 跟着弹簧量走、不再靠 transition；大纲滚动区左右各留 4px（margin 0 -4px / padding 0 4px）避免胶囊过冲被裁；侧边栏 / 面板胶囊在指针进入带胶囊的弹出菜单（`data-ap-menuhost`）时让位淡出、离开或菜单关闭 180ms 后回弹（`enterMenu` / `leaveMenu` / `onDocOver` / `sync` 的 `elementFromPoint`） |
 
 ## 当前待办
 
