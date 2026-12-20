@@ -66,6 +66,8 @@
 
 **DSH 工作区液态玻璃效果**（原「DSH 默认界面胶囊」，0.7.26 收窄范围）：开关 `uiCapsule`。`html[data-ap-uiskin]` 下保留两处外观改动——「更多会话视图」按钮（`aria-label="更多会话视图"`）悬停 / 展开时的玻璃底；以及所有 `[role="menu"]` / `[role="listbox"]` 弹出菜单的 `menuitem*` / `option` 条目共用一颗 `ap-menuCapsule` 弹簧胶囊（`createMenuCapsules` / `makeZoneCapsule`），指针在条目间移动时滑过去。输入框的弹窗（「+」指令列表、模型、权限菜单）不参与，保持 DSH 原样。只改外观，不改任何点击 / 选中逻辑；关闭开关后 `data-ap-uiskin` 被移除，并停用侧边栏、设置弹窗导航与菜单胶囊。**0.8.1 残影修复**：宿主会在指针所在的菜单条目上自己画一层平底色（`background: var(--dsw-alias-interactive-bg-hover)`，如模型选择卡片里 `htuFrW_optionActive`、账户弹窗里 `:hover`），胶囊还在半路时那一行已经亮了，看起来像跟着胶囊的残影。现在被加上 `data-ap-menuhost` 的菜单里，`[data-ap-menuitem]:hover / :focus-visible / [class*="optionActive"]` 的背景色被强制透明（`background-color: transparent !important`），移动的玻璃胶囊成为唯一高亮，和侧边栏行的处理一致。
 
+**菜单胶囊响应优化**（0.8.6 新增）：弹出菜单（`[role="menu"]` / `[role="listbox"]`）的胶囊有两处拖慢。一是 `composerOwned()`：每次新菜单出现都用 `document.querySelectorAll("body *")` 扫整页找 `anchor-name`（一万多节点时一次 85–250ms），再加上 MutationObserver 的 `schedule(80)` 等 80ms，点开菜单后胶囊总要慢半拍；二是 `pointerover` 在菜单刚出现、胶囊还没建好时就已到达，之后指针不动就再没有 `pointerover`，胶囊得等用户挪一下鼠标才会出现。现在 `composerOwned()` 只在 `.JZLxKW_card`（输入框卡片，约 75 个元素，~1ms）里查锚点，并修掉「锚点属于别的菜单、但输入框有焦点时被误判为 composer 菜单而永久 `skipped`」的旧 bug；`schedule()` 默认延迟 80 → 16ms；`pointermove` / `pointerover` 记录指针坐标，`scan()` 新建胶囊时用 `pointerItem(z)` 量条目矩形，指针已落在某个条目上就直接 `moveTo()`，不用再动鼠标。实测：点开菜单 → 菜单出现 ~69ms、胶囊 ~91ms、~146ms 不透明度到 1；不移动指针时胶囊矩形已等于指针所在条目矩形，之后条目间移动照常跟随。菜单胶囊悬停的长任务（dsh-context 面板打开、约 7k 节点时每步 60–95ms）在改动后同序列为 0。
+
 ## 设置页附加功能
 
 - 设置页右上角的 **Star** 按钮显示 GitHub star 数，点击可打开仓库并可直接点星。
