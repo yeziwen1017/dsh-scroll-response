@@ -48,6 +48,23 @@ Centered on "smoother scrolling", it reworks several rough spots in DSH's native
 
 **Boundary**: take-over only happens when you were "at the bottom" to begin with; scrolling up through history will never yank you back to the bottom when an answer ends, and failed turns do nothing. All switches live on the dedicated "Settings → Scroll Response" page.
 
+## DSH interface liquid-glass update (evening of 2026-12-20 · 0.8.5 → 0.8.24)
+
+That evening's update spread the liquid glass from the scroll widgets out over the whole DSH interface: the sidebar and composer surfaces, a capsule for every button, the Start-page guide cards, the settings dialog navigation, popup menus, and the action bar under each message. Item-by-item details and all screenshots: [DSH interface liquid-glass update](docs/UI-GLASS.en.md).
+
+![Full window: liquid glass on the sidebar, composer and message action bar](docs/ui-glass-window.jpg)
+
+| Where | Effect | Image |
+| --- | --- | --- |
+| Sidebar / composer | Same liquid-glass recipe; canvas becomes a neutral soft tone (dark `#26272a` / light `#f5f5f7`) | see above |
+| Buttons (sidebar / composer / title bar / more session views) | Same-size glass capsule on hover; press compress + highlight core + glass ring + spring rebound; fades on leave | see above (hovered "Select model") |
+| Start-page guide cards | One sliding capsule per grid, never covering icons or text; independent per split pane | [image](docs/ui-glass-guide.png) |
+| Settings dialog navigation | Sliding nav capsule: follows on hover, springs back when you leave | [image](docs/ui-glass-settings.png) |
+| Popup menus / popovers | Menu options, rewind popover options, feedback category chips all get capsules | [image](docs/ui-glass-popover.png) |
+| Message action bar | The button row under each message shares one capsule | [image](docs/ui-glass-actionbar.png) |
+
+![Message action bar: the glass capsule over "good answer"](docs/ui-glass-actionbar.png)
+
 ## Design tradeoffs
 
 There are already many plugins that make DSH scrolling "smooth". Compared with them, this plugin's "Streaming Smooth Follow" deliberately takes a lightweight path: **minimum intrusion for most of the smoothness — no take-over of the scroll state machine, no rewriting of scroll positions, no take-over of message rendering, and no competing with other plugins for the same role.**
