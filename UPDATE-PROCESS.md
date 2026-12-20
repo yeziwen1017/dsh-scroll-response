@@ -179,7 +179,7 @@
 | 0.8.23 | ⏳ 未发布（本地开发） | — | 深色 `--dsw-alias-bg-base` 再浅一档：`rgb(32,33,35)` → `rgb(38,39,42)`（`#26272a`） |
 | 0.8.24 | ⏳ 已 stage 待 Approve（stage `36822e61-14fd-4fed-afcf-747ebcb2c69d`，shasum `e53b5377`，2026-12-20T16:52:29Z） | `8875c8dd`（记录 `92f11b48`） | 问题和回答下方操作条液态玻璃胶囊（`createActionCapsules`，每个 `.ZITbJG_actions` 独立一颗；按钮 z-index:1 不遮图标文字；host hover 底色中和）；回退弹窗选项 `.dsh-rewind-popover-option`、「提交反馈」分类标签 `.GSsNcq_chip` 同样有移动 + 按压 + 回弹胶囊 |
 
-| 0.8.25 | ⏳ 已 stage 待 Approve（stage `3fa5421c-e849-4fe4-bf32-ba1a4a064357`，shasum `345b7cac`，2026-12-20T17:08:15Z） | — | 输入框 `.JZLxKW_card` 玻璃分层重建：左上镜面径向高光 + 冷蓝反光 + 三段竖向渐变；box-shadow 十余层（顶亮线 / 内描边 / 底缘 / 内光 / 顶部内折射 / 触地影 / 厚度影）；新增 `::before` 1px 渐变边框（mask-composite:exclude，pointer-events:none，z-index:3）；`@property` 数字变量 `--ap-card-hi/focus/press/err` 驱动 hover / focus-within / active / aria-invalid / disabled 状态（focus 1.5px 蓝环+4px 光晕+26px 柔光；error 红环红边；disabled 降 blur + 边框淡出）；亮暗两套；prefers-reduced-transparency / reduced-motion / coarse & ≤700px & update:slow 降级。胶囊 `.ap-outlineCapsule` 加顶部径向反光、底部内折射影与 6px 14px -8px 外阴影 |
+| 0.8.25 | ⏳ 已 stage 待 Approve（stage `3fa5421c-e849-4fe4-bf32-ba1a4a064357`，shasum `345b7cac`，2026-12-20T17:08:15Z） | `08dea282` | 输入框 `.JZLxKW_card` 玻璃分层重建：左上镜面径向高光 + 冷蓝反光 + 三段竖向渐变；box-shadow 十余层（顶亮线 / 内描边 / 底缘 / 内光 / 顶部内折射 / 触地影 / 厚度影）；新增 `::before` 1px 渐变边框（mask-composite:exclude，pointer-events:none，z-index:3）；`@property` 数字变量 `--ap-card-hi/focus/press/err` 驱动 hover / focus-within / active / aria-invalid / disabled 状态（focus 1.5px 蓝环+4px 光晕+26px 柔光；error 红环红边；disabled 降 blur + 边框淡出）；亮暗两套；prefers-reduced-transparency / reduced-motion / coarse & ≤700px & update:slow 降级。胶囊 `.ap-outlineCapsule` 加顶部径向反光、底部内折射影与 6px 14px -8px 外阴影 |
 
 ## 当前待办
 
