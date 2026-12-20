@@ -177,7 +177,7 @@
 | 0.8.21 | ⏳ 未发布（本地开发） | — | 输入框 `.JZLxKW_card` 的玻璃与侧边栏统一（同一套径向高光 + 三段渐变 + `blur(22px) saturate(180%) brightness(1.02)` + 四边 inset 高光 + 24px 内发光），白层比侧边栏再低一档（深 `.045/.024/.004/.014`，浅 `.28/.24/.10/.16`），保留 `0 1px 2px` 投影 |
 | 0.8.22 | ⏳ 未发布（本地开发） | — | 深色 `--dsw-alias-bg-base` 改为 `rgb(32,33,35)` = `#202123`（用户指定）；浅色不变 |
 | 0.8.23 | ⏳ 未发布（本地开发） | — | 深色 `--dsw-alias-bg-base` 再浅一档：`rgb(32,33,35)` → `rgb(38,39,42)`（`#26272a`） |
-| 0.8.24 | ⏳ 已 stage 待 Approve（stage `36822e61-14fd-4fed-afcf-747ebcb2c69d`，shasum `e53b5377`，2026-12-20T16:52:29Z） | `8875c8dd` | 问题和回答下方操作条液态玻璃胶囊（`createActionCapsules`，每个 `.ZITbJG_actions` 独立一颗；按钮 z-index:1 不遮图标文字；host hover 底色中和）；回退弹窗选项 `.dsh-rewind-popover-option`、「提交反馈」分类标签 `.GSsNcq_chip` 同样有移动 + 按压 + 回弹胶囊 |
+| 0.8.24 | ⏳ 已 stage 待 Approve（stage `36822e61-14fd-4fed-afcf-747ebcb2c69d`，shasum `e53b5377`，2026-12-20T16:52:29Z） | `8875c8dd`（记录 `92f11b48`） | 问题和回答下方操作条液态玻璃胶囊（`createActionCapsules`，每个 `.ZITbJG_actions` 独立一颗；按钮 z-index:1 不遮图标文字；host hover 底色中和）；回退弹窗选项 `.dsh-rewind-popover-option`、「提交反馈」分类标签 `.GSsNcq_chip` 同样有移动 + 按压 + 回弹胶囊 |
 
 ## 当前待办
 
