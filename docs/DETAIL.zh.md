@@ -99,6 +99,14 @@
 
 **0.8.24 消息操作栏液态玻璃**：每条问题和回答下方的操作按钮（复制 / 好的回答 / 有问题的回答 / 在上下文视图中查看此轮 / 在新对话中分支 / 用量 / 回退到此消息 …）共用一颗会滑动的玻璃胶囊（`createActionCapsules()`，每个 `.ZITbJG_actions` 一颗，复用 `makeZoneCapsule` 的 K520/C31 弹簧和 `makeCapsulePress` 的压缩 / 玻璃环 / 回弹）。按钮压在胶囊上方（`z-index:1`），图标文字不被遮挡，并中和宿主的 hover 底色。这些按钮打开的弹窗沿用同样效果：回退弹窗的选项（`.dsh-rewind-popover-option`）和「提交反馈」对话框的分类标签（`.GSsNcq_chip`）也各有一颗可移动、可按压的胶囊；分栏 / 多个会话各有各自的操作条，互不干扰。
 
+**0.8.25 输入框玻璃分层升级 + 胶囊外阴影**：输入框 `.JZLxKW_card` 的玻璃从「单块模糊 + 一层渐变」升级为有厚度的多层玻璃——背景顶部左上径向镜面高光（`radial-gradient(120% 90% at 14% -12%, rgba(255,255,255,.060+.030*hi))`）+ 右上冷蓝反光（`rgba(150,200,255,.05)`）+ 三段竖向玻璃体渐变；`box-shadow` 叠了十余层：1px 上缘亮线（`.34`）、1px 内描边（`.045`）、底缘回光（`.12`）、`26px` 内发光（`.028`）、顶部内折射（`inset 0 18px 28px -22px rgba(255,255,255,.16)`）、`0 1px 2px` 触地影与 `0 14px 30px -14px` 厚度影。新增 `::before` 1px 渐变边框（`mask-composite: exclude` 的 padding 1px 环形描边，`pointer-events:none`、`z-index:3`，只在边框一圈显形，不遮挡文字、光标、选择、滚动）；它随状态改变不透明度（`.55 → .90`）。
+
+状态用注册的 `@property` 数字变量驱动（`--ap-card-hi` / `--ap-card-focus` / `--ap-card-press` / `--ap-card-err`，`inherits:true` 让 `::before` 也读到）并配 `transition`（`.18s / .2s / .12s`）：悬停 `--ap-card-hi:1`（顶端高光与边框亮起来）；`:focus-within` 同时 `--ap-card-focus:1`（1.5px 蓝色焦点环 + 4px 光晕 + 26px 柔光）；`:active` 时 `--ap-card-press:1`（外阴影收紧一点）；`:has([aria-invalid="true"])` 或 `[data-ap-invalid="true"]` 时 `--ap-card-err:1`，红环三件套 + 红色渐变边框并关掉蓝环；`:has(.JZLxKW_inputDisabled)` / `:has([aria-disabled="true"])` 时状态变量清零、`blur(14px) saturate(120%) brightness(.985)`、边框退到 `.32`。亮色（`body:not([data-ds-dark-theme])`）单独一套更亮的白层、蓝环用 `rgba(54,120,255,·)`、红环用 `rgba(220,70,70,·)`。文字 / 占位符 / 光标颜色完全没动，对比度不变。
+
+无障碍与降级：`prefers-reduced-transparency: reduce` → 去掉 backdrop，输入框改为实底 `var(--dsw-specific-input-major)` / 亮色 `#f6f7f9`，胶囊改为 `var(--dsw-alias-interactive-bg-hover)`；`prefers-reduced-motion: reduce` → 输入框与 `::before` 的 transition 归零；`(pointer: coarse), (max-width: 700px), (update: slow)` → `blur(12px) saturate(150%)`。
+
+胶囊本身也在 `.ap-outlineCapsule` 基础规则上补了一层：顶部 `radial-gradient(60% 42% at 50% 0%)` 反光、底部内折射影 `inset 0 -6px 12px -10px rgba(255,255,255,.16)`、外阴影 `0 6px 14px -8px rgba(0,0,0,.30)`，上缘亮线 `.50→.55`、下缘 `.14→.16`（亮色有对应一套）。所有胶囊（大纲 / 侧栏 / 面板 / 菜单 / 按钮 / 操作条）共用，只改观感，不改弹簧、不改任何点击逻辑。
+
 ## 设置页附加功能
 
 - 设置页右上角的 **Star** 按钮显示 GitHub star 数，点击可打开仓库并可直接点星。

@@ -1,6 +1,6 @@
 # DSH interface liquid-glass update (evening of 2026-12-20)
 
-> Covers dsh-scroll-response **0.8.5 → 0.8.24**. All screenshots are the real DSH UI (macOS, dark theme, 1600×900 window).
+> Covers dsh-scroll-response **0.8.5 → 0.8.25**. All screenshots are the real DSH UI (macOS, dark theme, 1600×900 window).
 
 Until 0.8.4 this plugin was mainly about *scrolling*: smooth streaming, landing positions, the timeline outline, the sidebar capsule. From 0.8.5 onwards, the same liquid-glass material spread out over the DSH interface itself — the sidebar and composer surfaces, a capsule for every button, the Start-page guide cards, the settings dialog navigation, popup menus, and the action bar under each message.
 
@@ -95,5 +95,6 @@ Skipped under `prefers-reduced-motion: reduce`.
 | 0.8.22 | Dark canvas `rgb(32,33,35)` |
 | 0.8.23 | Dark canvas a notch lighter: `rgb(38,39,42)` |
 | 0.8.24 | Message action bar + rewind popover options + feedback category chips |
+| 0.8.25 | Composer glass rebuilt in layers (gradient rim ::before + hover/focus/error/disabled states); capsule top highlight and inner/outer shadows |
 
 Per-item implementation notes live in the matching version paragraphs of [English detail](DETAIL.md).
