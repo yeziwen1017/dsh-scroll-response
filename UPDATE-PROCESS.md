@@ -180,6 +180,13 @@
 | 0.8.24 | ⏳ 已 stage 待 Approve（stage `36822e61-14fd-4fed-afcf-747ebcb2c69d`，shasum `e53b5377`，2026-12-20T16:52:29Z） | `8875c8dd`（记录 `92f11b48`） | 问题和回答下方操作条液态玻璃胶囊（`createActionCapsules`，每个 `.ZITbJG_actions` 独立一颗；按钮 z-index:1 不遮图标文字；host hover 底色中和）；回退弹窗选项 `.dsh-rewind-popover-option`、「提交反馈」分类标签 `.GSsNcq_chip` 同样有移动 + 按压 + 回弹胶囊 |
 
 | 0.8.25 | ⏳ 已 stage 待 Approve（stage `3fa5421c-e849-4fe4-bf32-ba1a4a064357`，shasum `345b7cac`，2026-12-20T17:08:15Z） | `08dea282` | 输入框 `.JZLxKW_card` 玻璃分层重建：左上镜面径向高光 + 冷蓝反光 + 三段竖向渐变；box-shadow 十余层（顶亮线 / 内描边 / 底缘 / 内光 / 顶部内折射 / 触地影 / 厚度影）；新增 `::before` 1px 渐变边框（mask-composite:exclude，pointer-events:none，z-index:3）；`@property` 数字变量 `--ap-card-hi/focus/press/err` 驱动 hover / focus-within / active / aria-invalid / disabled 状态（focus 1.5px 蓝环+4px 光晕+26px 柔光；error 红环红边；disabled 降 blur + 边框淡出）；亮暗两套；prefers-reduced-transparency / reduced-motion / coarse & ≤700px & update:slow 降级。胶囊 `.ap-outlineCapsule` 加顶部径向反光、底部内折射影与 6px 14px -8px 外阴影 |
+| 0.8.32 | ⏳ 未发布（本地开发） | — | 发送按钮液态玻璃：idle 圆形玻璃箭头 / 回答中云朵箭头 + conic 流光带 + 盘内光斑漂移（纯 CSS 辨状态：data-sending 或 > svg > rect）；亮色主题深色图标；reduced-motion / reduced-transparency 降级 |
+| 0.8.31 | ⏳ 未发布（本地开发） | — | 胶囊跟手卡顿收尾：makeOutlineCapsule.moveTo 的行矩形测量推迟到 rAF（measureFrame），pointerover 不再强制同步样式重算；无缓存失效风险 |
+| 0.8.30 | ⏳ 未发布（本地开发） | — | 左侧边栏玻璃更透（白层减薄）+ 更厚（24px blur / 1.5px 顶缘 / 底部回光 / 内外阴影） |
+| 0.8.29 | ⏳ 未发布（本地开发） | — | 输入框玻璃撤暗底改更透；厚度靠 24px blur / 1.5px 顶缘亮线 / 底部回光 / 更深外阴影与内折射 |
+| 0.8.28 | ⏳ 未发布（本地开发） | — | 侧栏液态玻璃更透（白层减薄、去 brightness）；输入框玻璃面加深；新增「输入框蓝色焦点环」开关（focusRing，data-ap-noring） |
+| 0.8.27 | ⏳ 未发布（本地开发） | — | 胶囊移动卡顿：答案箭头 pointermove 的全文档 querySelectorAll 改为 hoverArrows Set 遍历；删掉 place()/rest() 每帧两次无用的 list.getBoundingClientRect() |
+| 0.8.26 | ⏳ 未发布（本地开发） | — | 滚动性能：侧栏胶囊 sync 的 elementFromPoint 仅在存在 [data-ap-menuhost] 时执行；设置导航胶囊 sync、消息操作栏 / 引导卡胶囊 scan 合并为 120ms 节流；操作栏已有 zone 先比较元素身份，不变则跳过 getBoundingClientRect |
 
 ## 当前待办
 
