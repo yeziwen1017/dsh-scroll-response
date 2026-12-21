@@ -116,6 +116,9 @@ Accessibility / fallbacks: `prefers-reduced-transparency: reduce` drops the back
 **0.8.36 liquid glass for the question bubble**: the user's question bubble (`[data-chat-flow-kind="user"] [data-message-bubble]`, DSH's `.ktNy9a_bubble` with its flat `--dsw-specific-bubble` fill) now wears the same layered glass as the composer card: top-left specular radial + cool secondary radial + vertical body gradient, `backdrop-filter: blur(24px) saturate(190%) brightness(1.01)`, inset bevels / inner glow / outer thickness shadows, and a 1 px gradient rim on `::before` (mask-composite:exclude). Separate dark and light recipes; `prefers-reduced-transparency` falls back to the original flat fill and coarse-pointer/narrow screens to blur(12px). Text colour, size, padding, radius and layout stay as DSH has them.
 
 
+**0.8.37 transparent / and @ popup background**: giving `.JZLxKW_card` a `backdrop-filter` turned it into a Chrome backdrop root — the `/` command and `@` mention listbox (which lives inside the card) then had its `.Osz1Ea_material` layer's own `backdrop-filter: blur(40px)` sample only the card interior (nothing to blur). The popup kept just its 64 % translucent fill and showed the chat text underneath, looking fully transparent. Remove the card's backdrop-filter (dark / light / disabled / coarse, four places); the glass look is carried by the gradients, rim and shadows, and the popup's blur(40px) is back to stock DSH.
+
+
 ## Extras on the settings page
 
 - The **Star** button at the top-right of the settings page shows the GitHub star count and opens the repository; you can star it directly.

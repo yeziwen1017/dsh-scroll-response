@@ -201,3 +201,4 @@
       ⚠️ 若安装走 npm 解析，0.6.7 发布未满 24 小时可能解析不到，测试可写死
       `dsh-scroll-response@0.6.7`；市场走 GitHub 源码则不受此限。
 | 0.8.36 | ⏳ 已 stage 待 Approve（stage `fbb9c6f6-4245-4890-bac6-627910b80f69`，shasum `f8dbdd59`，2026-12-21T05:57:52Z） | `40b177590a28` | 问题气泡（用户消息）改液态玻璃：沿用输入框卡片同套分层玻璃（radial+linear 底、blur(24px) saturate(190%)、内斜面/外厚度阴影、::before 1px 渐变描边），深浅主题两套，reduced-transparency 回退纯色 |
+| 0.8.37 | ⏳ 已 stage 待 Approve（stage `d56bab9a-ed2c-4eab-ae3d-fe067df6184a`，shasum `5585788c`，2026-12-21T06:16:24Z） | `PENDING` | 输入框 `/` `@` 弹窗背景透明：`.JZLxKW_card` 的 backdrop-filter 成 backdrop root，卡片内 listbox 的 `.Osz1Ea_material` blur 失效 → 去掉卡片 backdrop-filter（深/浅/disabled/coarse 四处），弹窗 blur(40px) 恢复默认 |

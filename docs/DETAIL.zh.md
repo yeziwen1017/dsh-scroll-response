@@ -125,6 +125,9 @@
 **0.8.36 问题气泡液态玻璃**：用户消息的问题气泡（`[data-chat-flow-kind="user"] [data-message-bubble]`，DSH 的 `.ktNy9a_bubble` 原本是纯色 `--dsw-specific-bubble`）改用与输入框卡片同套的分层液态玻璃：左上高光 radial + 冷色副 radial + 纵向渐变底、`backdrop-filter: blur(24px) saturate(190%) brightness(1.01)`、内斜面 / 内阴影 / 外厚度阴影、`::before` 1px 渐变描边（`mask-composite:exclude`）。深色与浅色主题各一套；`prefers-reduced-transparency` 回退为原始纯色，粗指针/窄屏回退为 blur(12px)。文字颜色、字号、内边距、圆角与排版均保持 DSH 原样。
 
 
+**0.8.37 输入框 / @ 弹窗背景变透明**：给 `.JZLxKW_card` 加 `backdrop-filter` 后，它成为 Chrome 的 backdrop root——卡片内的 `/` 指令与 `@` 候选 listbox 的 `.Osz1Ea_material` 自己那层 `backdrop-filter: blur(40px)` 只能采样卡片内部（相当于没有内容可糊），于是弹窗只剩 64% 的半透明填充，透出底下的聊天文字，看着像全透明。去掉 `.JZLxKW_card` 的 backdrop-filter（深色 / 浅色 / disabled / coarse 四处），玻璃外观由渐变、描边与阴影承担；弹窗的 blur(40px) 恢复，与 DSH 默认一致。
+
+
 ## 设置页附加功能
 
 - 设置页右上角的 **Star** 按钮显示 GitHub star 数，点击可打开仓库并可直接点星。
