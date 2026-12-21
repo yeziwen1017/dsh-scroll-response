@@ -131,6 +131,12 @@
 
 **0.8.39 生命周期漏洞修复（按代码审查报告，前提不影响功能）**：只动 dispose / 开关切换 / 会话切换 / 禁用态路径，正常渲染不变。严重×4：① apply() 把 `window.__DSH_ANSWER_PIN__=true` 移到 `!document.body` 早退之后，body 未就绪不再永久 latch 卡死；② ctx.effect 卸载扩展为完整 teardown——dispose 八个胶囊创建器 + 退订 store + 解绑诊断 scroll/visibilitychange 监听 + 移除 documentElement 的 data-ap-* 标记与 --ap-* 变量 + 移除注入的 style/lens SVG/导出按钮 + 复位 `__DSH_ANSWER_PIN__`；③ pass() 的 scrollerSwap 与 keyChange 两分支在 cancelRestore() 后清掉 pendingPin 重试链，避免切走的会话把新会话拽回旧答案；④ createSidebarCapsule.shrinkAway 的 `cap.hide()` 加 null 守卫、onDocOver 开头加 enabled/disposed 守卫，关掉开关或侧栏收起后悬停菜单不再抛 TypeError。中等：guide focused() 加 enabled/disposed 守卫；menu/guide/action 的 document 级匿名 scroll/focusout 监听提为具名并在 dispose 解绑；makeOutlineCapsule（6 个 list 监听）与 makeZoneCapsule（pointerdown）改具名并新增 dispose()，接入侧栏/设置 detach 与 menu/guide/action drop，开关反复切换不再在同一宿主节点叠加监听；menu scan 断连判定补 `capsule.isConnected`，宿主重渲染移除胶囊后能重建。CDP 实测：菜单/侧栏胶囊正常显隐对齐、模型菜单开关 6 轮无胶囊累积、移除 tree 后悬停菜单无异常、全程无控制台报错。
 
+**0.8.40 发送按钮点击白光收敛 + 问题气泡玻璃修复**：① 点击反馈 `makeCapsulePress(capsule, intensity)` 新增 intensity 增益（默认 1），只缩放白色光核与扩散环的不透明度，按压弹簧（.955/.94 压缩 → ~1% 过冲回弹）不变。发送按钮 `.JZLxKW_primary` 本身已有玻璃圆盘 + `:active` 缩放，满强度光核叠在小按钮上会闪一下白光，故 `createAccountCapsule.attach` 对发送按钮单独传 0.3，其余所有按钮保持 1 不受影响。CDP 实测：发送按钮光核峰值 0.3、加号按钮峰值 1.0。② 问题气泡（0.8.36）原本完全靠 `backdrop-filter` 呈现玻璃，填充渐变极淡（.05）；在 backdrop-filter 不合成的一些 webview 里就读作透明面板、「玻璃消失」。在气泡 `background` 最底层补近不透明底衬（深 `rgba(48,49,53,.90)→rgba(41,42,46,.93)` / 浅 `rgba(252,252,254,.90)→rgba(245,246,249,.93)`），高光 radial / 冷色 radial / 竖向渐变 / blur(24px) / 1px 描边 / 内斜面仍叠在上层，无论 backdrop-filter 是否合成都读作可见玻璃面板；`prefers-reduced-transparency` 仍回退原始纯色。③ 修「点发送后问题先灰后玻璃」：DSH 发送时先挂一个**乐观 pending 气泡**，它尚未带 `[data-chat-flow-kind="user"]` 祖先，等发送被确认后才换成带该祖先的正式气泡。原选择器 `[data-chat-flow-kind="user"] [data-message-bubble]` 只匹配正式气泡，pending 气泡在整个往返期间显示 DSH 默认灰底（`rgb(44,44,46)`），确认后才变玻璃。改为直接匹配 `html[data-ap-uiskin] [data-message-bubble]`（`[data-message-bubble]` 仅用户气泡独有，assistant/tool/context 用别的标记，安全），玻璃从首帧即在。CDP 实测：pending 气泡（无 user flow-kind）挂载首帧即 glass=true、底色透明，不再先灰。
+
+**0.8.41 界面背景色可在设置里自定义、即时生效**：新增「深色主题背景色」「浅色主题背景色」两个颜色设置（设置 → 滚动响应 → 界面液态玻璃卡内），各带一个色板、一个十六进制输入框和一个重置按钮。改的是画布底色变量 `--dsw-alias-bg-base`（`body` / 侧栏框架 / 中央列都读它）：插件维护一个动态 `<style id="ap-bg-tone">`，按当前主题写入对应值，配置一变更就重写、无需刷新页面；深浅两套规则并存，切换主题自动套用对应色。默认深 `#26272a` / 浅 `#f5f5f7`（与之前硬编码一致），重置按钮一键回默认。仅在「界面液态玻璃」开关开启时生效，关掉即恢复 DSH 原生背景。CDP 实测：深色改 `#3a2050` 即时变色并写入 localStorage、重置回 `#26272a`；浅色规则 `#f5f5f7` 正常套用。
+
+**0.8.42 设置页排版重构（分组 + 标题 + 合并）**：原来 5 张卡片都没有标题，第一张把「滚动模式 / 停靠」（行为）和「箭头样式 / 透明度 / 出现动画 / 各时长」（箭头外观）混在一起，「流式平滑跟尾」又单独占一张只有一行的小卡。重构后按职责分成 5 张带标题的卡，顺序为：① **滚动行为**（滚动模式、停靠位置、流式平滑跟尾及其时长——把原来孤立的小卡合并进来）；② **回到底部箭头**（箭头样式、液态玻璃透明度、出现动画、位移/渐隐时长、箭头滚动时长——箭头的外观与动画归一处）；③ **时间线大纲**（原大纲整组不变）；④ **界面液态玻璃**（总开关、输入框焦点环、深/浅背景色）；⑤ **诊断**。每张卡顶部新增标题带（`Card` 组件 + `.ap-cardHead`/`.ap-cardTitle`/`.ap-cardDesc`：13px 半粗标题 + 12px 一句说明 + 底部分隔线 + 略浅底色），卡间距由 `.ap-card + .ap-card{margin-top:16px}` 统一接管（去掉各处内联 marginTop）。纯排版调整：所有配置项、键名、条件显隐逻辑与取值完全不变，只改分组与呈现。CDP 实测：5 卡 5 标题带、各行归组正确无遗漏、标题带样式与 16px 卡间距正常。
+
 
 ## 设置页附加功能
 
@@ -160,3 +166,41 @@
 本插件依赖聊天视图的 `data-chat-*` DOM 契约。若 DSH 升级改了这些属性名，定位会失效；届时需同步修改 `lastTurn`、`answerStart`、`findArrow` 三处（箭头按类名子串匹配，抗性相对更强）。
 
 所有设置都在「设置 → 滚动响应」独立页面，关掉开关即恢复 DSH 默认行为。
+
+## 0.8.43 默认背景色对齐 DSH 原生
+
+0.8.41 加入的背景色自定义，默认值是插件自定的中性灰（深 `#26272a` / 浅 `#f5f5f7`），与 DSH 原生默认配色并不一致。0.8.43 把默认背景改为**直接跟随 DSH 原生配色**：
+
+- DSH 原生画布底色定义为 `--dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950)`（深色，解析为 `#151517`）与 `var(--dsw-static-neutral-bluish-00)`（浅色，解析为 `#ffffff`）。
+- 插件默认不再写死十六进制，而是把这两个原生变量**直通**给 `--dsw-alias-bg-base`（配置项 `bgDark`/`bgLight` 用空串表示「跟随 DSH」）。这样默认背景与 DSH 原生**定义级一致**，且在 Web GUI 与桌面端都自适应，DSH 日后调整调色板也会自动跟上。
+- 设置页色板/hex 框仍显示具体颜色（用探针把原生变量解析成 hex 供展示，深色 `#151517`、浅色 `#ffffff`），但存储值保持空串，背景持续跟随 DSH；「重置」即恢复跟随。用户自定义的其它颜色照常保留。
+- 静态 CSS 兜底规则也改用原生变量引用。
+- **迁移**：旧版默认值（`#26272a` / `#f5f5f7`）在读取配置时自动迁移为「跟随 DSH」，老用户升级后即得到与 DSH 一致的新默认；刻意自定义过的颜色不受影响。
+
+实测：深色画布 `rgb(21,21,23)`、浅色 `rgb(255,255,255)`，均与 DSH 原生逐像素一致；设置页色板显示 `#151517`/`#ffffff`、重置按钮在默认态禁用。
+
+## 0.8.44 输入框液态玻璃恢复「透得过去」
+
+0.8.38 为了挡住输入框背后滚动的聊天文字（当时文字透出来和输入文字重叠、看不清），给输入框 `.JZLxKW_card` 加了一层近不透明底衬（深 `.94/.96`、浅 `.94/.96`）。副作用是把背后内容**完全挡死**，输入框变成一块实心板，失去了玻璃「透得过去」的感觉。
+
+0.8.44 把它改回真正的液态玻璃：**底衬调回半透明**（深 `rgba(43,44,48,.50)→(37,38,42,.58)`、浅 `rgba(250,250,252,.48)→(244,245,248,.56)`），并**在输入框本体加 `backdrop-filter: blur(24px) saturate(180%)`**。背后的聊天文字被模糊成一片柔和的色 wash——仍然看得见（玻璃透得过去），但不再是一行行清晰文字和输入文字抢 readability；输入框里的文字在最上层、保持清晰。高光 wash、冷色 radial、1px rim、内斜面照旧，玻璃质感不变。
+
+关键约束（沿用 0.8.37 的教训）：`backdrop-filter` 必须加在**输入框本体**而不是某个伪元素层。实测发现给 `::after` 伪元素加 backdrop-filter 在本环境完全不取样页面背景（面板仍是平的）；加在输入框本体才真正模糊背后内容。同时输入框本体加 backdrop-filter 会成为 backdrop root，但**不影响**子级弹出层——「/」指令、@ 提及、加号菜单的玻璃来自插件自己的滑动胶囊（`ap-menuCapsule`，模糊 2.5px），面板本体本就透明，胶囊模糊不受输入框 backdrop root 影响（实测菜单胶囊正常）。`prefers-reduced-transparency` 仍回退纯色不透明。
+
+实测：背后原始聊天文字亮度方差约 55（清晰文字），经输入框玻璃后降到约 3（柔和 wash），证明 backdrop-filter 确实在模糊背后内容；输入框文字保持清晰。
+
+## 0.8.45 露出输入框背后的答案文本：DSH 的输入框座位给了不透明渐隐
+
+0.8.44 把底衬调成半透明、也加了 backdrop-filter，但实际看输入框还是「看不到任何答案文本」。根因不在输入框本身，而在 DSH 的**输入框座位** `.kiGsTW_composerSeat`：它有一条不透明的垂直渐隐（`linear-gradient(180deg, transparent 0, var(--dsw-alias-bg-base) 36px)`），而输入框的玻璃卡片就坐在它上面。于是 glass 的 `backdrop-filter` 采样到的是一层被座位盖死的平色，什么也 blur 不出来 —— 半透明底衬 + blur 也就白做了。
+
+0.8.45 给 `[data-composer-seat]` 覆盖了一层同样的座位渐变，但**把透明段拉长到卡片区域**：`linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) calc(100% - 30px), var(--dsw-alias-bg-base) 100%) !important`。也就是输入框背后整片座位变透明（让聊天文本成为 backdrop-filter 的采样对象），只在最底下保留约 30px（dock 26px + padding 4px）的遮盖，保持原有的下沉收边。`calc()` 让遮罩随输入框长高自动对齐。
+
+实测（Chrome，滚动到有文本在输入框背后的位置，隐藏卡片子元素后量像素）：座位覆盖前玻璃面板亮度方差 0.2–0.9（完全平）；覆盖后 3.6–5.4（可见被 blur 的文本 wash）；在卡片背后放黑白条纹探针，行方差 17.6–36.8（证明 backdrop 采样确实在发生）。与设座位原渐变时的 0.4–0.9 对比，确认座位渐变就是挡住背景的那一层。
+
+## 0.8.46 再透一档，问题气泡对齐输入框
+
+0.8.45 解决了座位遮挡后，用户反馈输入框还是偏实，而且问题气泡（用户消息气泡）还是 0.8.36/0.8.40 的近不透明底衬（深 `.90/.93`），两者视觉不一致。
+
+0.8.46 把两侧的玻璃底衬讲到同一档：输入框深色 `rgba(43,44,48,.34)→(37,38,42,.42)`（原 `.50/.58`），浅色 `rgba(250,250,252,.34)→(244,245,248,.42)`（原 `.48/.56`）；问题气泡的底衬、高光层（specular wash / cool radial / 纵向高光）和 `backdrop-filter: blur(24px) saturate(180%)` 全部改成与输入框相同的一档（原底衬为深 `.90/.93`、浅 `.90/.93`，saturate 190%/170%+brightness）。气泡的低配降级（coarse pointer 那条 blur 12px）和 reduced-transparency 回退保持原样。
+
+实测：两处 computed background 的最底一层 `linear-gradient(rgba(43,44,48,0.34) 0%, rgba(37,38,42,0.42) 100%)` 一致，backdrop 都是 `blur(24px) saturate(1.8)`。
