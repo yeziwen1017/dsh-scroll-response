@@ -120,6 +120,8 @@
 
 **0.8.34 大纲跳转流畅性 + 落位守卫**：用 Chrome trace 的 invalidation 追踪查到「点别轮大纲时卡顿」的根因：滑动时每帧都在对整份文档重算样式（`UpdateLayoutTree` 40–60ms，elementCount ≈4300 = 全文档），来自两条 `:has()` 规则——侧边面板胶囊的 `:has(button[aria-current])` 和刻度栏遮罩的 `nav:has(button[data-index])`：历史加载 / 流式改动每动一次 DOM 浏览器就要对全文档重新求值。改为 JS 标记：面板由 `markPanelRow()` 给选中项的 wrapper 加 `data-ap-panelon`（CSS 改 `[data-ap-panelon]`），刻度栏由 `markRailNavs()`（MutationObserver）给 nav 加 `data-ap-rail`。冷启动 A/B：>25ms 的「整文档样式重算」9 次 → 4 次。另加「落位守卫」：大纲 / 时间线滑动落位后若 90ms 没有滚动，就向 scroller 派发一个合成 `wheel` 事件让 DSH 停掉它的 preserve 写回，再逐帧把目标行校回 `PIN_GAP`（8px），直到 2.6s 到期、节点断开或下一次 glideTo 取消（`cancelLandGuardFn`）——修正落位后 DSH 继续加载更早内容时目标行上移约 200px 的问题（0.8.32 也有）。
 
+**0.8.35 模型菜单分组标题被条目盖住**：开启「DSH 工作区液态玻璃效果」后，模型选择弹窗里分组的 sticky 标题（`[data-menu-group-heading]`，DSH 自带 `z-index:1` + `[data-stuck]` 的 `--dsw-alias-menu-group-header-fill` 背景）被我们给菜单条目加的 `[data-ap-menuitem]{position:relative;z-index:1}` 追平层级——同层按 DOM 顺序，后面的模型条目盖在标题上，滚动时标题背景看不见、条目文字和标题重叠。补一条 `[data-ap-menuhost] [data-menu-group-heading]{z-index:2}` 把分组标题放回条目上面，恢复 DSH 默认效果。实测滚动后标题 `z-index` 2、`document.elementFromPoint` 命中标题。
+
 ## 设置页附加功能
 
 - 设置页右上角的 **Star** 按钮显示 GitHub star 数，点击可打开仓库并可直接点星。
