@@ -127,6 +127,10 @@
 
 **0.8.37 输入框 / @ 弹窗背景变透明**：给 `.JZLxKW_card` 加 `backdrop-filter` 后，它成为 Chrome 的 backdrop root——卡片内的 `/` 指令与 `@` 候选 listbox 的 `.Osz1Ea_material` 自己那层 `backdrop-filter: blur(40px)` 只能采样卡片内部（相当于没有内容可糊），于是弹窗只剩 64% 的半透明填充，透出底下的聊天文字，看着像全透明。去掉 `.JZLxKW_card` 的 backdrop-filter（深色 / 浅色 / disabled / coarse 四处），玻璃外观由渐变、描边与阴影承担；弹窗的 blur(40px) 恢复，与 DSH 默认一致。
 
+**0.8.38 输入框玻璃上边缘过透 → 加近不透明底衬**：0.8.37 去掉 backdrop-filter 后，卡片背景只剩几层极淡的白层渐变（顶缘竖向白层仅 .012），整张卡片近乎全透——滚动时背后的问答文字直接透进来，和输入框里自己的文字重叠，影响可读性。修法是在 `.JZLxKW_card` 的 `background` 最底层（多层 background 的最后一层）补一层近不透明的玻璃底色：深色 `linear-gradient(180deg, rgba(43,44,48,.94), rgba(37,38,42,.96))`、浅色 `rgba(250,250,252,.94)→rgba(244,245,248,.96)`，色调略高于画布以读作「玻璃面板」。原有的左上镜面高光、冷蓝 radial、竖向白层渐变、1px 描边与内斜面仍叠在上层，玻璃观感不变。A/B 像素验证（卡片背后放高对比白字）：相邻像素对比均值 19.47→1.68（约 12× 抑制），背后文字基本被遮住，输入框自身文字可读性不受影响。
+
+**0.8.39 生命周期漏洞修复（按代码审查报告，前提不影响功能）**：只动 dispose / 开关切换 / 会话切换 / 禁用态路径，正常渲染不变。严重×4：① apply() 把 `window.__DSH_ANSWER_PIN__=true` 移到 `!document.body` 早退之后，body 未就绪不再永久 latch 卡死；② ctx.effect 卸载扩展为完整 teardown——dispose 八个胶囊创建器 + 退订 store + 解绑诊断 scroll/visibilitychange 监听 + 移除 documentElement 的 data-ap-* 标记与 --ap-* 变量 + 移除注入的 style/lens SVG/导出按钮 + 复位 `__DSH_ANSWER_PIN__`；③ pass() 的 scrollerSwap 与 keyChange 两分支在 cancelRestore() 后清掉 pendingPin 重试链，避免切走的会话把新会话拽回旧答案；④ createSidebarCapsule.shrinkAway 的 `cap.hide()` 加 null 守卫、onDocOver 开头加 enabled/disposed 守卫，关掉开关或侧栏收起后悬停菜单不再抛 TypeError。中等：guide focused() 加 enabled/disposed 守卫；menu/guide/action 的 document 级匿名 scroll/focusout 监听提为具名并在 dispose 解绑；makeOutlineCapsule（6 个 list 监听）与 makeZoneCapsule（pointerdown）改具名并新增 dispose()，接入侧栏/设置 detach 与 menu/guide/action drop，开关反复切换不再在同一宿主节点叠加监听；menu scan 断连判定补 `capsule.isConnected`，宿主重渲染移除胶囊后能重建。CDP 实测：菜单/侧栏胶囊正常显隐对齐、模型菜单开关 6 轮无胶囊累积、移除 tree 后悬停菜单无异常、全程无控制台报错。
+
 
 ## 设置页附加功能
 
