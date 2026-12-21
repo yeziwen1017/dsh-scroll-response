@@ -200,3 +200,4 @@
       一天内自动收录，可在 DSH 插件市场搜索 `dsh-scroll-response` 验证。
       ⚠️ 若安装走 npm 解析，0.6.7 发布未满 24 小时可能解析不到，测试可写死
       `dsh-scroll-response@0.6.7`；市场走 GitHub 源码则不受此限。
+| 0.8.36 | ⏳ 已 stage 待 Approve（stage `fbb9c6f6-4245-4890-bac6-627910b80f69`，shasum `f8dbdd59`，2026-12-21T05:57:52Z） | `PENDING` | 问题气泡（用户消息）改液态玻璃：沿用输入框卡片同套分层玻璃（radial+linear 底、blur(24px) saturate(190%)、内斜面/外厚度阴影、::before 1px 渐变描边），深浅主题两套，reduced-transparency 回退纯色 |

@@ -122,6 +122,9 @@
 
 **0.8.35 模型菜单分组标题被条目盖住**：开启「DSH 工作区液态玻璃效果」后，模型选择弹窗里分组的 sticky 标题（`[data-menu-group-heading]`，DSH 自带 `z-index:1` + `[data-stuck]` 的 `--dsw-alias-menu-group-header-fill` 背景）被我们给菜单条目加的 `[data-ap-menuitem]{position:relative;z-index:1}` 追平层级——同层按 DOM 顺序，后面的模型条目盖在标题上，滚动时标题背景看不见、条目文字和标题重叠。补一条 `[data-ap-menuhost] [data-menu-group-heading]{z-index:2}` 把分组标题放回条目上面，恢复 DSH 默认效果。实测滚动后标题 `z-index` 2、`document.elementFromPoint` 命中标题。
 
+**0.8.36 问题气泡液态玻璃**：用户消息的问题气泡（`[data-chat-flow-kind="user"] [data-message-bubble]`，DSH 的 `.ktNy9a_bubble` 原本是纯色 `--dsw-specific-bubble`）改用与输入框卡片同套的分层液态玻璃：左上高光 radial + 冷色副 radial + 纵向渐变底、`backdrop-filter: blur(24px) saturate(190%) brightness(1.01)`、内斜面 / 内阴影 / 外厚度阴影、`::before` 1px 渐变描边（`mask-composite:exclude`）。深色与浅色主题各一套；`prefers-reduced-transparency` 回退为原始纯色，粗指针/窄屏回退为 blur(12px)。文字颜色、字号、内边距、圆角与排版均保持 DSH 原样。
+
+
 ## 设置页附加功能
 
 - 设置页右上角的 **Star** 按钮显示 GitHub star 数，点击可打开仓库并可直接点星。
