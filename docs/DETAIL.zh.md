@@ -118,6 +118,8 @@
 
 **0.8.33 时间线点击改滑动 + 别轮大纲卡顿的两处热点**：① 点右侧时间线的刻度标记，原来走 DSH 的 `onNavigate → viewport.scrollToTurn`，一帧内直接写 scrollTop，文字瞬间换屏没有滚动动画。现在在 document 捕获阶段拦截可信 click（`onMarkClick`，`preventDefault` + `stopPropagation`）：目标轮的问题行已挂载就直接 `glideTo(row)` 用「大纲滚动时长」滑过去；未加载则先按悬停预加载同一套 `preloadTurn` 静默取回该轮（不移动视口），每 120ms 轮询直到问题行挂载（最多 3s）再滑；宿主没有 loader 时回退成原生 click，不吞掉点击。② 点别轮大纲时的卡顿：`createActionCapsules` 的 `scan()` 在历史页刚落进 DOM 时给每个新消息操作条预建 zone、逐按钮 `getBoundingClientRect()`（一次大纲跳转里 125ms 的长任务）——现在只有指针真在那上面（`:hover`）才建 zone，pointerover/move 的 `point()` 路径照旧按需创建；`paintArrow` 原来每个 pass 都量一次箭头的 `getBoundingClientRect()`（每个滑动帧里约 29ms、强制整页 layout），现在只在 rect 为空、胶囊状态签名（pill/show/open/anim）变化、或距上次超过 250ms 时才量。实测同一条「悬停 100 轮刻度 → 点大纲条目」的流程：长任务 9 个／约 1.0s → 6 个／约 0.6s，其中最大的 204ms 长任务消失；剩下的长帧主要是 DSH 自己把预加载页渲染进 DOM（约 700ms，不在本插件）、其它插件 pointer 处理器和本插件 pass 的约 8ms。
 
+**0.8.34 大纲跳转流畅性 + 落位守卫**：用 Chrome trace 的 invalidation 追踪查到「点别轮大纲时卡顿」的根因：滑动时每帧都在对整份文档重算样式（`UpdateLayoutTree` 40–60ms，elementCount ≈4300 = 全文档），来自两条 `:has()` 规则——侧边面板胶囊的 `:has(button[aria-current])` 和刻度栏遮罩的 `nav:has(button[data-index])`：历史加载 / 流式改动每动一次 DOM 浏览器就要对全文档重新求值。改为 JS 标记：面板由 `markPanelRow()` 给选中项的 wrapper 加 `data-ap-panelon`（CSS 改 `[data-ap-panelon]`），刻度栏由 `markRailNavs()`（MutationObserver）给 nav 加 `data-ap-rail`。冷启动 A/B：>25ms 的「整文档样式重算」9 次 → 4 次。另加「落位守卫」：大纲 / 时间线滑动落位后若 90ms 没有滚动，就向 scroller 派发一个合成 `wheel` 事件让 DSH 停掉它的 preserve 写回，再逐帧把目标行校回 `PIN_GAP`（8px），直到 2.6s 到期、节点断开或下一次 glideTo 取消（`cancelLandGuardFn`）——修正落位后 DSH 继续加载更早内容时目标行上移约 200px 的问题（0.8.32 也有）。
+
 ## 设置页附加功能
 
 - 设置页右上角的 **Star** 按钮显示 GitHub star 数，点击可打开仓库并可直接点星。
