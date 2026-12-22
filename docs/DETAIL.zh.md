@@ -204,3 +204,92 @@
 0.8.46 把两侧的玻璃底衬讲到同一档：输入框深色 `rgba(43,44,48,.34)→(37,38,42,.42)`（原 `.50/.58`），浅色 `rgba(250,250,252,.34)→(244,245,248,.42)`（原 `.48/.56`）；问题气泡的底衬、高光层（specular wash / cool radial / 纵向高光）和 `backdrop-filter: blur(24px) saturate(180%)` 全部改成与输入框相同的一档（原底衬为深 `.90/.93`、浅 `.90/.93`，saturate 190%/170%+brightness）。气泡的低配降级（coarse pointer 那条 blur 12px）和 reduced-transparency 回退保持原样。
 
 实测：两处 computed background 的最底一层 `linear-gradient(rgba(43,44,48,0.34) 0%, rgba(37,38,42,0.42) 100%)` 一致，backdrop 都是 `blur(24px) saturate(1.8)`。
+
+## 0.8.47 头部图标行与输入框按钮行的滑动玻璃胶囊
+
+用户反馈：对话头部右上角的图标行、以及输入框下方的按钮行，悬停有玻璃盘但没有「滑动弹性」；另外插件往这两行新加的按钮（记忆·智能、识图、上下文诊断…）连玻璃都没有。0.8.47 把这两行接入 `createActionCapsules` 的分区弹簧胶囊：
+
+- 新增两个 zone：`.kiGsTW_titleRow` 里的 `.kiGsTW_headerUtilities` / `.kiGsTW_headerCorner` 按钮（会话面板 / 展开底部面板 / 上下文诊断 / 更多操作 / 打开右侧边栏），和 `.JZLxKW_row` 里**除主发送按钮外的全部 `button`**（加号、完全权限、记忆·智能、识图、模型、录音…）。
+- 复用 `makeZoneCapsule` 的同一套 K520/C31 弹簧：一颗胶囊在按钮间滑动、随按钮宽度拉伸、带过冲；`data-ap-rowhost` 让整行 `position:relative; isolation:isolate`，按钮 `z-index:1`、hover 背景透明，胶囊在其下透光。
+- 插件新增按钮**自动覆盖**：`scan()` 由 `MutationObserver` 触发，行内多出按钮（比如 dsh-mem-flow 的「记忆·智能」、vr-vision 的「识图」、data-dsh-ctx-entry 的「上下文诊断」）会重建 zone，无需硬编码选择器。
+- 主发送按钮继续走自己的账号胶囊（玻璃 + 按压 0.3 增益），因此行胶囊把它排除在 item 之外；指针落在非 item（如发送键）上时行胶囊淡出让位；`createAccountCapsule` 也对这两行里的非发送按钮退让，避免两层玻璃叠加。
+
+实测（CDP，1600×913）：composer 行 5 个按钮 + 头部 5 个按钮的胶囊 rect 逐一跟随、computed opacity 1、旧 acg 盘为 0；动态注入一个测试按钮（等 scan settle 120ms）胶囊 64×28 跟到它；发送键 hover → acg 1 / 行胶囊 0；滑动采样 x 437→486→534→564→580→587→585→582→581→580（width 148→…→81），确认弹簧有过冲后回稳。
+
+## 0.8.48 行胶囊弹性滑动修复（加号圆形 / 两行按钮来回滑动）
+
+0.8.47 的行胶囊在**真实鼠标**来回滑动时没有弹性动画，加号玻璃也不圆。根因是 `point()` 在指针落到「非 item」时一律淡出胶囊：真实鼠标在按钮之间的**空隙**上移动时，`e.target` 是行容器而非按钮，`hit` 为空 → 胶囊在每个空隙里淡出（`on=false`），落到下一个按钮时 `moveTo` 把它当成首次出现直接 `rest()` 落位（不跑弹簧）。于是胶囊在按钮间「瞬移 + 闪烁」，看起来没有弹性，加号也来不及 morph 成圆形。
+
+- **空隙保持点亮**：`point()` 里只有当指针落在一个**非目标按钮**（如发送键，`t.closest("button")` 非空）时才淡出行胶囊；落在裸空隙（`onButton` 为空）时让胶囊停在最后一个按钮上继续亮着。这样指针扫过空隙时胶囊不淡出，落到下一按钮时 `moveTo` 走 K520/C31 弹簧平滑滑过去（带拉伸与过冲）。
+- **头部行覆盖全部按钮**：`.kiGsTW_titleRow` 的 item 由 `:is(.kiGsTW_headerUtilities, .kiGsTW_headerCorner) button` 放宽为 `button`，无论按钮落在 headerLeading / headerUtilities / headerTrailing / headerCorner 哪个子容器，都纳入同一颗行胶囊，整行来回滑动都有弹性。
+- 加号（`JZLxKW_add`，border-radius 999px）现在平滑滑入并取 999px 圆角，落定后是 32×32 的正圆。
+
+实测（CDP 真实鼠标逐像素滑动采样）：composer 行 opacity 全程 1（空隙不再淡出），transform x 平滑 8→48→106→255→309 且 scale 拉伸到 1.16、过冲后回稳（如 108.56→106）；头部行 4 个按钮 x 250→287→323→349 同样平滑带过冲、opacity 全程 1；加号落定 radius 999px / 32×32 / scale 1。
+
+## 0.8.49 输入框按钮回归「按图标形状」的玻璃 + 弹窗保持 DSH 默认
+
+用户规定「液态玻璃的形状要和 DSH 默认图标形状保持一致」。0.8.47/0.8.48 让输入框那一排按钮共用一颗滑动行胶囊，但这颗胶囊在圆形「+」键和圆角矩形键之间滑动时会把圆形拉伸成圆角矩形，且鼠标移开一点时圆形边缘出现一圈暗色（backdrop-filter 在圆形边缘采样到深色背景形成的暗弯月）。这两点都违背了「形状跟图标一致」。
+
+- **输入框行改回逐按钮玻璃**：把 `.JZLxKW_row` 从 createActionCapsules 的行胶囊 SPECS 里移除，并放开 createAccountCapsule 的 closestBtn 排除（现在只排除头部行 `.kiGsTW_titleRow`）。输入框的添加文件 / 模型 / 权限 / 上下文 / 发送键各自用自己的 account 胶囊（按钮内 inset:0、border-radius:inherit），玻璃形状与每个 DSH 图标完全一致——圆形「+」永远是正圆，没有滑动拉伸、没有边缘暗弯月；鼠标移开胶囊干净淡出（opacity 0），不留残影。
+- **头部行保留滑动**：`.kiGsTW_titleRow` 的按钮都是统一的圆角矩形，行胶囊滑动观感好，继续保留弹性滑动。
+- **输入框弹窗保持 DSH 默认**：createMenuCapsules 新增 composerOwned(menu) 判断——「+」指令列表渲染在输入框卡片内（menu.closest('.JZLxKW_card')），模型 / 权限菜单虽 portal 到 body 但其 CSS anchor 落在卡片内的触发键上——这些 composer 弹窗不再加滚动玻璃胶囊，恢复 DSH 默认表面（0.8.14 曾把它们纳入，现按用户要求撤回）。其它菜单（更多会话视图等）不受影响。
+
+实测（CDP）：hover「+」account 胶囊 rect 与按钮逐像素一致 [304,709,32,32]、radius 999px、opacity 1，输入框行 rowCaps 0 / rowHost null；鼠标移开 acg 移除、胶囊 opacity 0；「+」弹窗 menuhost null / caps 0（无玻璃胶囊）；头部行 rowHost 1、胶囊 opacity 1 仍正常。
+
+## 0.8.50 输入框行恢复滑动胶囊（圆形「+」始终正圆）+ 弹窗保留胶囊、只恢复 DSH 默认背景
+
+用户否决 0.8.49：输入框那一排要的是会滑动、有弹性的胶囊，不是每个按钮各自一颗；「+」的玻璃必须始终是正圆。弹窗也不是不要胶囊——悬停滑动胶囊要保留，要恢复默认的只是弹窗的**背景**。
+
+- **输入框行回到行胶囊**：`.JZLxKW_row` 重新进入 createActionCapsules 的 SPECS（item = `button:not(.JZLxKW_primary)`，发送键仍自己一颗圆盘），closestBtn 重新排除 `.JZLxKW_row, .kiGsTW_titleRow`。
+- **圆形目标走真圆模型**：makeZoneCapsule 新增 targetOf(el)——按元素 border-top-left-radius 判断是否圆形目标（半径 ≥ 短边 45%，如 32×32 的「+」）。圆形目标按 min(w,h) 的正圆居中（w=h=直径），不再随 50×28 的胶囊把宽高分别弹簧。离开宽按钮时先把盒子按 min(w,h) 收成同心的圆（`x += (w-d)/2`、`y += (h-d)/2`），再以同一个直径弹簧到目标（带回弹过冲）。paint() 对圆形目标用各向同性拉伸（`sqrt(vx²+vy²)` 驱动同一个 scale），所以滑动过程中永远是正圆，不会变椭圆 / 圆角矩形。refresh() 也走 targetOf。
+- **空隙不再露出按钮自己的底色**：胶囊停在某个键上时给该元素挂 `data-ap-capon`，CSS `[data-ap-rowhost] button[data-ap-capon]{background-color:transparent!important}`（replyhost 同理）。以前指针挪到两个键之间的空隙、`:hover` 掉了，圆形「+」的默认底色 rgb(53,54,56) 会重新出现，盖在玻璃上像「黑一块」；现在只要胶囊还亮着，按钮底色保持透明。
+- **弹窗胶囊恢复 + 只改背景**：删掉 0.8.49 的 composerOwned 跳过，composer 的「+」指令列表 / 模型 / 权限菜单重新有悬停滑动胶囊。弹窗背景回 DSH 默认：`.JZLxKW_card:has([role="listbox"]) { backdrop-filter:none }`——卡片自己的 backdrop-filter 会让卡片成为 backdrop root，弹窗里的 .Osz1Ea_material blur(40px) 只能采到卡片内部，弹窗就显得平透明；弹窗打开时临时撤掉卡片的 blur，listbox 又能像 DSH 默认那样采样页面。弹窗关掉后卡片 blur 自动回来（:has 失配）。
+
+实测（CDP）：从权限键滑到「+」：全程 w==h（32.5→35.6→33.5→32.3→32），border-radius 999px、sx==sy（1.15→1.16→1.05→1.0），落定 32×32 正圆；指针停在空隙时 add 的 data-ap-capon=1、backgroundColor rgba(0,0,0,0)、胶囊 opacity 1；点开「+」弹窗：card backdropFilter none、material 仍 blur(40px) saturate(1.5)、菜单胶囊存在、hover「计划」项后胶囊 rect [300,347,371,34] radius 12px；Esc 后 listbox 消失、card blur 恢复 blur(24px) saturate(1.8)。
+
+## 0.8.51 圆形判定只认正方形按钮 + 圆角形状跟随目标 + 去掉硬收圆
+
+用户反馈 0.8.50 之后：「+」还不是正圆；「记忆·智能」按钮的液态玻璃没了；从记忆智能滑到识图按钮，中途胶囊变成圆形又变回目标形状，弹性也和以前不一样。
+
+- **圆判定误伤胶囊形按钮**：0.8.50 的 targetOf 只看「圆角 ≥ 短边 45%」——「记忆·智能」是 81×24 的按钮、`border-radius:999px`（胶囊/跑道形），被误判为圆 → 胶囊被收成 24×24 的小圆，81px 宽的按钮上只剩中间 24px 玻璃，看起来像没有玻璃。现在要求 **既是圆角又是近似正方形**：`r >= side*0.45 && Math.max(W,H) <= side*1.2`。32×32 的「+」/发送键仍是圆，81×24 的「记忆·智能」恢复 81×24 的整条玻璃。
+- **「+」其实一直是超椭圆不是圆**：DSH 全局 `corner-shape: superellipse(1.5)` 会被胶囊继承（corner-shape 是继承属性），32×32 + 999px 半径渲染出来是 squircle（圆角方形）而不是正圆。现在 targetOf 读取目标自己的 `corner-shape`，圆目标强制 `corner-shape: round`（computed 为 `superellipse(1)`，与「+」按钮本身一致），普通目标跟随目标自己的 corner-shape（如 superellipse(1.5)）。moveTo / refresh 里 `capsule.style.setProperty("corner-shape", t.cs)`。
+- **去掉硬收圆**：0.8.50 在 moveTo 里把宽胶囊瞬间收成 `min(w,h)` 的正圆再弹（132→28 的瞬跳），既跳变又在长空隙里显形变。现在删掉该 collapse 分支，宽高两个弹簧自然从胶囊形过渡到圆形/目标形状，恢复原来的滑动弹性。
+- 另：0.8.50 把 `round` 目标改各向同性拉伸仍保留（滑向「+」时 sx==sy 不拉扁）。
+
+实测（CDP）：hover「记忆·智能」→ 胶囊 81×24、opacity 1、corner superellipse(1.5)；hover「+」→ 胶囊 32×32、corner 与按钮相同（computed superellipse(1) = round）、bg transparent；截图对比 0.8.50 的 squircle vs 0.8.51 的正圆；从记忆智能扫到识图：w 84.8→71.6→60.4→60（含过冲 63.2），全程没有一帧 w<=h+2（不再中途变圆），落定 60×28。
+
+## 0.8.52 「记忆 · 智能」悬停时恢复液态玻璃
+
+用户反馈：鼠标放上去「记忆 · 智能」按钮没有任何变化，看不到液态玻璃。
+
+- **根因**：dsh-mem 插件给 `.dsh-mem-flow` 自己画了 `background-image`（不透明的 linear-gradient 深色底 + 旋转的 conic-gradient 流光）和蓝色 `box-shadow`，按钮 `z-index:1` 画在胶囊（`z-index:0`）上面 → 胶囊被整块盖住。之前的 `button[data-ap-capon]{background-color:transparent}` 只清 background-color，清不掉 background-image。
+- **改法**：`[data-ap-rowhost] button[data-ap-capon]{background-image:none!important}`。`data-ap-capon` 在胶囊停到某个键上时由 makeZoneCapsule 设置；输入框行里带 background-image 的只有「记忆 · 智能」和发送键（发送键不在行胶囊目标内，仍是自己的玻璃圆盘），其他键不受影响。
+- 实测（CDP）：悬停「记忆 · 智能」→ data-ap-capon=1、backgroundImage none、backgroundColor rgba(0,0,0,0)、胶囊 81×24 opacity 1；截图对比可见边缘提亮与玻璃底（视觉描述：边框提亮 + 底色略亮）。
+
+## 0.8.53 输入框行：大空隙改用「淡出 → 淡入」，不再滑动
+
+用户要求：这一排按钮之间如果空隙很大（不挨着），就改用之前用过的另一种方案——鼠标移开上一个按钮后胶囊淡出，出现在下一个按钮上时淡入。
+
+- SPECS 里给 `.JZLxKW_row` 加 `far: true`（只有输入框行生效；标题行保持原样）。
+- createActionCapsules 里新增常量 `FAR_GAP = 24`（该行相邻键的 gap 是 12px，所以正常滑动永远到不了 24px）。
+- point() 在指针没落在目标键上（空隙 / 行容器）时：若 `z.spec.far && active === z && z.cap.shown()`，量指针到胶囊当前按钮 rect 的距离（dx/dy 都是到边界的距离、取 hypot），超过 `FAR_GAP` 就 `z.cap.fade()` —— 用的就是胶囊已有的 `transition:opacity .14s ease`，即现成的淡出。
+- 指针随后进入下一个按钮时 `moveTo` 走 `!on` 分支：瞬移到按钮盒子并置 opacity 1（CSS transition 淡入）；不经过滑动弹簧，所以 x 是直接跳过去的。
+- 窄空隙（12px）永远不可能离按钮超过 24px，不会触发 fade，继续走原来的弹性滑动；跨大空隙时也不会再看到「中途变形」的滑动过程。
+
+实测（CDP 真实鼠标逐帧采样）：记忆·智能 → 识图：opacity 1→0（~130ms，发生在指针离按钮 ~24px 时），到进入识图才 0→1（~130ms），且 x 全程只有 617 和 923 两个值（没有中间帧 → 确认不是滑动）；识图 → 模型（gap 12）：opacity 全程 1，x 有 20 个中间值 923→998（弹性滑动还在）；反向 模型→识图→记忆·智能：先滑动到识图，518ms 处淡出，进入记忆·智能时（1494ms）淡入到 x=617。
+
+## 0.8.54 代码审查修复：监听器泄漏、切模式恢复冲突、诊断版本号、卸载健壮性
+
+按 0.8.53 后的代码审查结论全部修复（不改用户可见的正常行为）：
+
+- **S1 卸载后监听器残留**：armArrow / armScroller 装到 DSH 元素上的监听器（click / keydown / pointerenter / pointerleave / focusin / focusout / transitionrun / transitioncancel / transitionend、ResizeObserver、document 的 pointermove 悬停监视、scroller 的 wheel / touchstart / pointerdown）以前在 dispose 后仍挂着（热重载后还会重复挂）。现在全部绑到各自的 AbortController（arrowAborts / scrollerAborts，悬停监视用 hoverWatchAbort）；controller.dispose 调 `disarmArrowHooks()` / `disarmScrollerHooks()`：abort、断开 ResizeObserver、清 armedArrows / armedScrollers 等记录，重新 apply 可正常再装。
+- **M1 切模式时取消两阶段恢复**：update() 的 modeChanged 分支加 `cancelRestore()`；两阶段恢复的 tick 守卫从 `mode === "off"` 改成 `mode !== "pin"` —— 从 pin 切到 qianwen 后残留的恢复写入不再与 hold 的 scrollTop 互抢。
+- **M2 诊断版本号**：DIAG_TAG 原来硬编码 "0.7.7"；现在 `const BUILD` 移到文件顶部，`const DIAG_TAG = BUILD;`，导出 JSON 的 build 与设置页版本号一致。
+- **M3 区域胶囊 refresh() 补 shape 比较**：新增 shapeBr / shapeCs 缓存（moveTo 与 refresh 都更新），目标框没变但 border-radius / corner-shape 变了也会刷新。
+- **M4 卸载链路隔离**：cleanup 里 8 个 dispose 以及 unsubStore、监听器移除、样式/节点清理逐项 `safe()`（try/catch），`window.__DSH_ANSWER_PIN__ = false` 放进 finally —— 任一步抛错不再跳过后面的清理，也不会把 apply 守卫永久锁死。
+- **L1 makeCapsulePress 加 dispose()**：清 timerDown / timerUp、rAF、扩散环动画并 restState；makeOutlineCapsule / makeZoneCapsule / createAccountCapsule 三处 dispose 都调用。
+- **L2 诊断全局句柄**：window.__dumpScrollDiag / window.__dshScrollDiag 改由 installDiagGlobals() / clearDiagGlobals() 管理；dispose 删除，apply 时重装（不必重跑模块）。
+- **L3 分段控件无障碍**：Seg 容器 role="radiogroup"，按钮 role="radio" + aria-checked。
+- **L4 最小自检**：新增 scripts/selfcheck.mjs（`npm run selfcheck`）——检查 package/BUILD/DIAG_TAG 一致、S1/M1/M3/M4/L1/L2/L3 的关键标记、并对 lib/client.js 跑 `node --check`。
+
+验证：node --check 通过；selfcheck 全绿（20 项）。本轮未在浏览器实测（纯生命周期/清理类改动，不改变正常路径）。

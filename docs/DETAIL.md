@@ -191,3 +191,89 @@ After 0.8.45 removed the seat occlusion the composer still read a bit solid, and
 0.8.46 puts both at the same glass level: the composer's dark base becomes `rgba(43,44,48,.34)→(37,38,42,.42)` (was `.50/.58`), light `rgba(250,250,252,.34)→(244,245,248,.42)` (was `.48/.56`); the question bubble's base, highlight layers (specular wash / cool radial / vertical sheen) and `backdrop-filter: blur(24px) saturate(180%)` now match the composer exactly (its old base was dark `.90/.93`, light `.90/.93`, saturate 190%/170%+brightness). The bubble's low-power fallback (coarse pointer → blur 12px) and reduced-transparency fallback are unchanged.
 
 Verified: both computed backgrounds end with `linear-gradient(rgba(43,44,48,0.34) 0%, rgba(37,38,42,0.42) 100%)`, and both backdrops are `blur(24px) saturate(1.8)`.
+
+## 0.8.47 Sliding glass capsules for the title bar and composer button rows
+
+The conversation header's top-right icon row and the composer's bottom button row got sliding spring capsules, matching the message action bars. `createActionCapsules` now also observes `.kiGsTW_titleRow` (its `.kiGsTW_headerUtilities` / `.kiGsTW_headerCorner` buttons) and `.JZLxKW_row` (every `button` except the primary send button). One capsule per zone slides/stretches with the same K520/C31 spring, and any plugin-added button in those rows is picked up automatically because zones are rebuilt when the DOM mutates.
+
+The primary send button keeps its own glass plate + press feedback (account capsule); the row capsule fades when the pointer lands on a non-item (e.g. the send button), and the row's hover background is made transparent so the capsule glow shows through.
+
+Verified via CDP: the capsule rect tracks every button in the composer row (including an injected test button) and all five title-bar buttons, opacity 1; send button acg 1 (row capsule 0); spring sample 437→486→534→564→580→587→585→581→580 shows the overshoot.
+
+## 0.8.48 Row-capsule elastic glide fix (round "+" key / both toolbar rows)
+
+With a **real mouse**, the 0.8.47 row capsule had no elastic animation when sliding back and forth, and the "+" key's glass was not round. Root cause: `point()` faded the capsule whenever the pointer landed on a "non-item". A real mouse crosses the **bare gaps** between buttons, where `e.target` is the row container (not a button) so `hit` is null → the capsule faded in every gap (`on=false`); landing on the next button, `moveTo` treated it as a first appearance and snapped via `rest()` (no spring). The capsule therefore teleport-flickered between buttons — no elastic glide, and the "+" never morphed into a circle.
+
+- **Stay lit across gaps**: `point()` now fades the row capsule only when the pointer lands on a non-target **button** (e.g. the send key, `t.closest("button")` non-null). In a bare gap (`onButton` null) the capsule keeps resting on its last button, so sweeping across a gap does not fade it; reaching the next button runs the K520/C31 spring (stretch + overshoot) instead of snapping.
+- **Whole header row covered**: the `.kiGsTW_titleRow` item selector widened from `:is(.kiGsTW_headerUtilities, .kiGsTW_headerCorner) button` to `button`, so every header button — whichever sub-container (headerLeading / headerUtilities / headerTrailing / headerCorner) it sits in — joins the same row capsule and glides elastically.
+- The "+" key (`JZLxKW_add`, border-radius 999px) now glides in smoothly and takes the 999px radius, settling as a true 32×32 circle.
+
+Verified via CDP real-mouse pixel-step sampling: composer row opacity stays 1 throughout (no gap fade), transform x glides 8→48→106→255→309 with scale stretch to 1.16 and overshoot settling (e.g. 108.56→106); header row's four buttons glide 250→287→323→349 with the same overshoot, opacity 1 throughout; "+" settles at radius 999px / 32×32 / scale 1.
+
+## 0.8.49 Composer buttons return to per-icon-shape glass; popups keep stock DSH
+
+The rule is "the liquid-glass shape must match DSH's default icon shape". In 0.8.47/0.8.48 the composer row shared one sliding row capsule, but gliding that single box between the circular "+" key and the rounded-rect keys stretched the circle into a rounded rect mid-glide, and moving the mouse slightly off left a dark crescent at the circle's edge (the backdrop-filter sampling the dark background at the rim). Both violated "shape follows the icon".
+
+- **Composer row back to per-button glass**: `.JZLxKW_row` was removed from createActionCapsules' row-capsule SPECS, and createAccountCapsule's closestBtn exclusion now only skips the header row (`.kiGsTW_titleRow`). The composer add / model / permission / context / send keys each use their own account capsule (inset:0 inside the button, border-radius:inherit), so the glass matches each DSH icon exactly — the circular "+" is always a true circle, with no glide stretch and no edge crescent; moving the mouse off fades the capsule cleanly to opacity 0 with no afterimage.
+- **Header row keeps gliding**: `.kiGsTW_titleRow` buttons are uniform rounded rects, where the row capsule glides nicely, so the elastic slide stays.
+- **Composer popups keep stock DSH**: createMenuCapsules gained composerOwned(menu) — the "+" command listbox renders inside the composer card (menu.closest('.JZLxKW_card')), and the portaled model / permission menus are matched by their CSS anchor resolving to a trigger inside the card. These composer popups no longer get the roving glass capsule and keep the stock DSH surface (0.8.14 had added them; reverted per the user's request). Other menus (More session views, etc.) are unaffected.
+
+Verified via CDP: hovering "+" the account capsule rect matches the button pixel-for-pixel [304,709,32,32], radius 999px, opacity 1, composer row rowCaps 0 / rowHost null; moving off removes acg and the capsule opacity is 0; the "+" popup has menuhost null / caps 0 (no glass capsule); the header row still has rowHost 1 and capsule opacity 1.
+
+## 0.8.50 Composer row back to the sliding capsule (round "+" stays a true circle); popups keep the capsule and only their background returns to stock DSH
+
+The user rejected 0.8.49: the composer row should have a sliding, elastic capsule, not one plate per button, and the "+" glass must stay a true circle. Popups should keep their hover sliding capsule too — only the popup **background** goes back to stock DSH.
+
+- **Composer row back in the row capsule**: `.JZLxKW_row` rejoins createActionCapsules' SPECS (item = `button:not(.JZLxKW_primary)`; the send key keeps its own glass disc), and closestBtn excludes `.JZLxKW_row, .kiGsTW_titleRow` again.
+- **Round targets use a true-circle model**: makeZoneCapsule gained targetOf(el) — a target is round when its border-top-left-radius is ≥ 45% of its short side (the 32×32 "+"). A round target is drawn as a circle of diameter min(w,h) centred in the slot (w = h = diameter) instead of springing width and height independently from the previous 50×28 pill. Leaving a wide button first collapses the box to a concentric circle of diameter min(w,h) (`x += (w-d)/2`, `y += (h-d)/2`), then one diameter spring drives it to the target (with overshoot). paint() uses an isotropic stretch for round targets (`sqrt(vx²+vy²)` driving the same scale on both axes), so the capsule stays a circle while gliding — never an ellipse / rounded rectangle. refresh() goes through targetOf too.
+- **Gaps no longer expose the button's own fill**: while the capsule rests on a key, that element gets `data-ap-capon` and `[data-ap-rowhost] button[data-ap-capon]{background-color:transparent!important}` (same for replyhost). Previously, when the pointer sat in the bare gap between keys, `:hover` dropped and the round "+" got its default fill rgb(53,54,56) back on top of the glass — the "dark patch" at the icon edge. Now the key stays transparent as long as the capsule is lit on it.
+- **Popup capsules restored, only the background changed**: the 0.8.49 composerOwned skip is gone — the "+" command listbox and the model / permission menus again get the hover sliding capsule. Their background returns to stock DSH via `.JZLxKW_card:has([role="listbox"]) { backdrop-filter:none }`: the card's own backdrop-filter makes the card a backdrop root, so the listbox's .Osz1Ea_material blur(40px) could only sample inside the card and the popup read as flat transparent. Lifting the card's blur while an in-card listbox is open lets the listbox sample the page like stock DSH; the card blur returns automatically when the popup closes (:has no longer matches).
+
+Verified via CDP: gliding from the permission key to "+": w == h throughout (32.5→35.6→33.5→32.3→32), border-radius 999px, sx == sy (1.15→1.16→1.05→1.0), settling at a true 32×32 circle; with the pointer in the gap the "+" has data-ap-capon=1, backgroundColor rgba(0,0,0,0), capsule opacity 1; opening the "+" popup: card backdropFilter none, material still blur(40px) saturate(1.5), menu capsule present, hovering the "计划" item gives capsule rect [300,347,371,34] radius 12px; after Esc the listbox is gone and the card blur is back at blur(24px) saturate(1.8).
+
+## 0.8.51 Round detection only for square buttons, corner-shape follows the target, hard collapse removed
+
+After 0.8.50 the user reported: the "+" is still not a true circle; the 记忆·智能 button lost its liquid glass; gliding from it to the vision button turns the capsule into a circle mid-way and back, and the spring feels different.
+
+- **The round test caught pill-shaped buttons**: 0.8.50's targetOf only checked "radius ≥ 45% of the short side" — 记忆·智能 is an 81×24 button with border-radius:999px (a pill), so it was treated as round → the capsule was shrunk to a 24×24 circle, leaving only a 24px sliver of glass on an 81px button. Now it also requires **roughly square**: `r >= side*0.45 && Math.max(W,H) <= side*1.2`. The 32×32 "+" and send key stay round; 记忆·智能 gets its full 81×24 highlight back.
+- **The "+" was a squircle all along**: DSH's global `corner-shape: superellipse(1.5)` is inherited by the capsule (corner-shape inherits), so 32×32 with a 999px radius rendered as a squircle, not a circle. targetOf now reads the target's own `corner-shape`; round targets force `corner-shape: round` (computed `superellipse(1)`, same as the "+" button itself) and normal targets copy theirs. Applied via `capsule.style.setProperty("corner-shape", t.cs)` in moveTo / refresh.
+- **Hard collapse removed**: 0.8.50 snapped the box to min(w,h) at moveTo (a 132→28 jump). That jump plus the shape morph in the long gap was the "weird" feel. The collapse branch is deleted — the width/height springs morph the pill into the target naturally again.
+- The isotropic stretch for round targets from 0.8.50 is kept (sx == sy when sliding to "+").
+
+Verified via CDP: hovering 记忆·智能 → capsule 81×24, opacity 1, corner superellipse(1.5); hovering "+" → 32×32, corner equal to the button's (computed superellipse(1) = round), bg transparent; screenshot comparison squircle (0.8.50) vs circle (0.8.51); sweeping 记忆·智能 → 识图: w 84.8→71.6→60.4→60 (overshoot 63.2), no frame with w<=h+2 (no circle mid-way), settles 60×28.
+
+## 0.8.52 Liquid glass back on hover for 「记忆 · 智能」
+
+The user reported that hovering the 记忆 · 智能 button changed nothing — no liquid glass.
+
+- **Cause**: the dsh-mem plugin paints its own `background-image` on `.dsh-mem-flow` (an opaque dark linear-gradient base + a rotating conic-gradient flow) plus a blue `box-shadow`, and the button (`z-index:1`) sits above the capsule (`z-index:0`), hiding it completely. The old `button[data-ap-capon]{background-color:transparent}` only cleared background-color, not background-image.
+- **Fix**: `[data-ap-rowhost] button[data-ap-capon]{background-image:none!important}`. `data-ap-capon` is set by makeZoneCapsule while the capsule rests on a key; in the composer row only 记忆 · 智能 and the send key carry a background-image (the send key is not a row target and keeps its own glass disc), so no other key changes.
+- Verified via CDP: hovering 记忆 · 智能 → data-ap-capon=1, backgroundImage none, backgroundColor rgba(0,0,0,0), capsule 81×24 opacity 1; the screenshot comparison shows the brighter edge and glass base (“border brightened + slightly lighter fill”).
+
+## 0.8.53 Composer row: across a wide gap the capsule fades out / in instead of gliding
+
+The user asked: when the gap between two buttons in this row is large (not adjacent), use the other existing scheme — the capsule fades out after the pointer leaves the previous button and fades in when it appears on the next button.
+
+- SPECS marks `.JZLxKW_row` with `far: true` (composer row only; the title row is unchanged).
+- createActionCapsules gains `FAR_GAP = 24` (the row's neighbour gap is 12px, so a normal glide can never reach 24px).
+- In point(), when the pointer is not over a target key (gap / row container): if `z.spec.far && active === z && z.cap.shown()`, measure the distance from the pointer to the capsule's current button rect (dx/dy to the nearest edge, hypot) and call `z.cap.fade()` once it exceeds `FAR_GAP`. fade() just sets opacity 0 → the capsule's existing `transition:opacity .14s ease` is the fade-out.
+- When the pointer then enters the next button, moveTo takes the `!on` branch: snaps to the button box and sets opacity 1 (the same CSS transition fades in). No slide spring, so x jumps directly.
+- Narrow gaps (12px) can never get 24px away from the button → no fade → the elastic glide is unchanged. Across a wide gap the mid-way morph is gone.
+
+Verified via CDP (real mouse, per-frame sampling): 记忆·智能 → 识图: opacity 1→0 (~130ms, triggered ~24px away from the button), stays 0 until entering 识图 where it goes 0→1 (~130ms), and x only ever takes 617 and 923 (no intermediate frames → not a glide). 识图 → 模型 (gap 12): opacity 1 throughout, x takes 20 intermediate values 923→998 (elastic glide intact). Reverse 模型→识图→记忆·智能: glides to 识图, fades out at 518ms, fades in on 记忆·智能 at 1494ms (x=617).
+
+## 0.8.54 Code-review fixes: listener leaks, mode-switch restore conflict, diagnostic version, teardown robustness
+
+All findings from the post-0.8.53 review were fixed (normal visible behaviour is unchanged):
+
+- **S1 listeners outliving dispose**: the listeners armArrow / armScroller install on DSH elements (click / keydown / pointerenter / pointerleave / focusin / focusout / transitionrun / transitioncancel / transitionend, the ResizeObserver, the document pointermove hover watch, the scroller's wheel / touchstart / pointerdown) used to stay after dispose (and a hot reload mounted them twice). They are now bound to per-arrow AbortControllers (arrowAborts / scrollerAborts; hoverWatchAbort for the document watch); controller.dispose calls `disarmArrowHooks()` / `disarmScrollerHooks()` which abort, disconnect the ResizeObserver and clear armedArrows / armedScrollers so a fresh apply can re-arm.
+- **M1 cancel the two-stage restore when the mode changes**: the update() modeChanged branch now calls `cancelRestore()`; the two-stage tick guard is `mode !== "pin"` (was `mode === "off"`) — a restore left armed in pin mode can no longer fight qianwen's hold writes on scrollTop.
+- **M2 diagnostic version**: DIAG_TAG was hard-coded to "0.7.7"; `const BUILD` now lives at the top of the file and `const DIAG_TAG = BUILD;`, so the build field in the exported diagnostic JSON matches the Settings version.
+- **M3 zone capsule refresh() compares shape too**: shapeBr / shapeCs caches (updated in moveTo and refresh) let refresh notice a changed border-radius / corner-shape with the same box.
+- **M4 isolated teardown**: all eight dispose calls, unsubStore, listener removals and style/node cleanup are wrapped in `safe()` (try/catch), and `window.__DSH_ANSWER_PIN__ = false` is set in a finally — one throwing step can no longer skip the rest of the cleanup or latch the apply guard.
+- **L1 makeCapsulePress.dispose()**: clears timerDown / timerUp, the rAF and the ring animation and calls restState; makeOutlineCapsule, makeZoneCapsule and createAccountCapsule dispose all call it.
+- **L2 diagnostic globals**: window.__dumpScrollDiag / window.__dshScrollDiag are managed by installDiagGlobals() / clearDiagGlobals(); dispose deletes them and apply reinstalls them without re-evaluating the module.
+- **L3 segmented control semantics**: the Seg container is role="radiogroup" and its buttons role="radio" + aria-checked.
+- **L4 minimal self-check**: new scripts/selfcheck.mjs (`npm run selfcheck`) — verifies the package/BUILD/DIAG_TAG chain, the S1/M1/M3/M4/L1/L2/L3 markers, and runs `node --check` on lib/client.js.
+
+Verified: node --check passes, selfcheck is all green (20 checks). Not re-tested in a live browser this round (pure lifecycle/cleanup changes, no change to the normal path).
