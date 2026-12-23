@@ -438,3 +438,31 @@ User feedback: sliding the opacity dials only whitened the surface — no true f
 - **Send button joins the row capsule**: its own glass disc CSS is gone; `.JZLxKW_row` items are now every `button`, and createAccountCapsule drops its send exception — gliding from the mic key onto send slides the capsule elastically instead of fade-out/fade-in. The sending-state orbit/cloud swap stays (plus a light drop shadow so it reads without the disc).
 - **Plugin page bar / market sticky head no longer darker than the page**: the 0.8.67 flat `rgba(21,21,23,.96)!important` bands sat ON TOP of the glass column, whose blur(24px) saturate(190%) lightens the vibrant desktop backdrop — hence the break. Both bands (`.nUhMVa_stickyHead`, `.w6M7KW_pageBar[data-natural]::before`) now replicate the `.PIRFFq_centerCol` tint stack (white sheen layers + `--ap-ui-solid` base fill, same blur/saturate), so band and page are one continuous surface; scrolled content still blurs out under them.
 - package.json/BUILD → 0.8.69; node --check passes.
+
+## 0.8.70–0.8.89 Glass refinement and settings page regrouped by effect (current version)
+
+> The 0.8.42 "five cards grouped by responsibility" layout and the 0.8.68 / 0.8.69 "higher alpha = more transparent" semantics have both been superseded; what follows is the current implementation.
+
+### Current settings page: six cards grouped by effect
+
+The dedicated "Settings → Scroll Response" page keeps the `Card` component + `.ap-cardHead`/`.ap-cardTitle`/`.ap-cardDesc` header bands and the 16px card gap. Card order and contents:
+
+1. **Scroll & positioning** (`secScroll`): Scroll mode `mode`, Landing point `target` (only for Pin to start), Streaming smooth follow `smooth` + Smooth duration `smoothMs` (shown only when on).
+2. **Liquid glass appearance** (`secGlass`): Arrow style `style`, Arrow glass intensity `arrowAlpha` (Liquid glass only), Card style `outlineStyle`, Outline glass intensity `outlineAlpha` (outline on + Liquid glass only), DSH workspace liquid-glass effects `uiCapsule`, Capsule opacity `capsuleAlpha` (`uiCapsule` on only), Blue focus ring on the composer `focusRing`.
+3. **Timeline outline** (`secOutline`): Timeline outline card `outline`, Card text colour `outlineTextColor`, Outline scroll duration `outlineScrollMs`, First-hover delay `outlineHoverDelay`, Capsule reveal `pillReveal`, Collapse delay `pillLeaveMs`, Outline dismissal `outlineClose`, Auto-hide delay `outlineLeaveMs`.
+4. **Arrow animation** (`secArrowAnim`): Appearance animation `anim` (Move & fade / Fade in place / Instant), Move duration `moveMs` or Fade duration `fadeMs` (one at a time, per choice), Arrow scroll duration `returnMs`.
+5. **Background colours** (`secBgColor`): Dark theme background `bgDark`, Light theme background `bgLight`, each with a colour swatch, hex input and Reset button. The default is an empty string = follow DSH's native canvas colour (dark `#151517` / light `#ffffff`), no longer hard-coded `#26272a` / `#f5f5f7`; changes apply immediately and persist per theme.
+6. **Diagnostics** (`secDiag`): Diagnostic logs `diag` switch, with the export button at the bottom-left.
+
+Defaults (also the new-user defaults): `arrowAlpha: 30`, `outlineAlpha: 30`, `capsuleAlpha: 55`, `questionAlpha: 40`, `focusRing: true`, `bgDark: ""`, `bgLight: ""`, `smooth: false`, `outline: true`, `uiCapsule: true`, `pillReveal: "hover"`, `outlineClose: "stay"`.
+
+**Unified alpha semantics**: opposite to 0.8.68 / 0.8.69, every alpha dial is now **further right = more opaque / stronger glass** (`--ap-arrow-t = var(--ap-arrow-alpha)/100`, outline `--ap-card-t = var(--ap-outline-alpha)/100`, capsule `--ap-cap-t = var(--ap-capsule-alpha)/100`); 0 is nearly bare, 100 is full glass. Arrow, outline and capsule share one recipe: radial highlight + vertical gradient + `blur(calc(24px * t))` + `saturate(1 + .8t)` + inset rim highlights + even floating shadows + a 1px gradient border.
+
+### Visual and stability refinements
+
+- **Blue removed**: blue highlights and tints in the arrow / outline / capsule / rims are replaced with neutral whites, dark fills no longer carry a cool blue cast; saturation reduced (glass 1.6 / capsule 120%), rims thinned (outline `.4px` peak `.12`, icon `.35px` peak `.09`, outline & capsule 1px gradient border).
+- **Arrow hover**: rim highlight brightens only — no lift, no shadow change, no fill darkening. Since 0.8.71 `.ap-iconCapsule` is a 28 px **highlight-only marker** (radial top reflection + 0.35 px conic hairline rim, no background of its own, no backdrop-filter), avoiding a second glass layer stacked over the button's own liquid glass.
+- **Send button**: icon swap is a pure `opacity .22s` crossfade with no scale; the host's `background-color` is explicitly overridden to `transparent!important` on hover so no rounded-rectangle fill leaks through.
+- **Capsule glass feel**: keeps at least 6 px of blur even at low alpha (`max(6px, 24px * t)`) and raises the radial highlight / brightness so the capsule never vanishes on a bright background.
+- **Light theme**: canvas follows DSH's native white, with separate glass brightness/shadow tuning so the outline stays legible; the composer's blue focus ring is controlled by the independent `focusRing` switch.
+- **Code-review fixes**: `Esc` on the outline popover returns focus to the three-bar button; capsule press listeners are unbound on dispose; session-switch / pin-restore callbacks carry a sessionKey guard; the Star button fetch has a timeout; spring constants converge to shared `SPRING_K=520 / SPRING_C=31 / SPRING_SUB=1/240`; preload queue capped at 20 with FIFO eviction; the CSS `@layer` wrapper was removed (layered styles lose to the host's un-layered styles, which had broken the composer blue ring and switches), relying on `html[data-ap-uiskin]` selector specificity for isolation.

@@ -455,3 +455,31 @@
 - **发送按钮并入行胶囊**：删掉它自己的玻璃圆盘（径向渐变/blur/内阴影全套），`.JZLxKW_row` 的 item 从 `button:not(.JZLxKW_primary)` 改为全部 `button`，accountCapsule 也不再给行内按钮开特例——现在从录音键滑到发送键，胶囊直接弹性滑过去，不再淡出重进。发送态的轨道光/云图标切换保留（补了个轻 drop shadow 让它脱离玻璃也立体）。
 - **插件页顶部条 / 市场吸顶头不再发黑**：0.8.67 的 flat `rgba(21,21,23,.96)!important` 条是盖在玻璃柱「上面」的，而柱子靠 blur(24px) saturate(190%) 把 vibrant 桌面背景提亮，所以条比页面深出一截。现在两条（`.nUhMVa_stickyHead`、`.w6M7KW_pageBar[data-natural]::before`）直接复刻 `.PIRFFq_centerCol` 的 tint 栈（白色 sheen 层 + `--ap-ui-solid` 底衬 + 同款 blur/saturate），条和页面成为同一块连续表面，滚过的内容照样被模糊看不见。
 - 版本 package.json/BUILD → 0.8.69；node --check 通过。
+
+## 0.8.70–0.8.89 玻璃质感收敛与设置页按功能效果重排（当前版本）
+
+> 0.8.42 的「5 张按职责分组的卡片」与 0.8.68 / 0.8.69 的「透明度越高越透明」语义到此已被取代，以下为当前实现。
+
+### 当前设置页：6 张按功能效果分组的卡片
+
+设置 → 滚动响应独立设置页，沿用 `Card` 组件 + `.ap-cardHead`/`.ap-cardTitle`/`.ap-cardDesc` 标题带与 16px 卡间距，卡片顺序与内容：
+
+1. **滚动与定位**（`secScroll`）：滚动模式 `mode`、停靠位置 `target`（仅「固定开头」显示）、流式平滑跟尾 `smooth` + 平滑时长 `smoothMs`（仅开启显示）。
+2. **液态玻璃外观**（`secGlass`）：箭头样式 `style`、箭头玻璃浓度 `arrowAlpha`（仅液态玻璃）、卡片样式 `outlineStyle`、大纲玻璃浓度 `outlineAlpha`（仅大纲+液态玻璃）、DSH 工作区液态玻璃效果 `uiCapsule`、胶囊透明度 `capsuleAlpha`（仅 `uiCapsule` 开）、输入框蓝色焦点环 `focusRing`。
+3. **时间线大纲**（`secOutline`）：时间线标题大纲 `outline`、卡片文字颜色 `outlineTextColor`、大纲滚动时长 `outlineScrollMs`、首次悬停等待 `outlineHoverDelay`、胶囊出现方式 `pillReveal`、移开后恢复延迟 `pillLeaveMs`、大纲消失方式 `outlineClose`、离开后消失延迟 `outlineLeaveMs`。
+4. **箭头动画**（`secArrowAnim`）：出现动画 `anim`（位移淡入 / 原地渐隐 / 直接出现）、位移动画时长 `moveMs` 或渐隐动画时长 `fadeMs`（按选择二选一）、箭头滚动时长 `returnMs`。
+5. **背景色**（`secBgColor`）：深色主题背景色 `bgDark`、浅色主题背景色 `bgLight`，各带色块 + 十六进制输入 + 「重置」。默认空字符串 = 跟随 DSH 原生底色（深色 `#151517` / 浅色 `#ffffff`），不再写死 `#26272a` / `#f5f5f7`；改动立即生效并分别持久化。
+6. **诊断**（`secDiag`）：诊断日志 `diag` 开关，导出按钮在左下角。
+
+默认值（与「新用户默认」一致）：`arrowAlpha: 30`、`outlineAlpha: 30`、`capsuleAlpha: 55`、`questionAlpha: 40`、`focusRing: true`、`bgDark: ""`、`bgLight: ""`、`smooth: false`、`outline: true`、`uiCapsule: true`、`pillReveal: "hover"`、`outlineClose: "stay"`。
+
+**透明度语义统一**：与 0.8.68 / 0.8.69 相反，现在所有透明度滑块都是**越往右越不透明、玻璃越实**（`--ap-arrow-t = var(--ap-arrow-alpha)/100`，大纲 `--ap-card-t = var(--ap-outline-alpha)/100`，胶囊 `--ap-cap-t = var(--ap-capsule-alpha)/100`）；0 为几乎无玻璃，100 为最强玻璃。箭头、大纲、胶囊三套玻璃配方彼此对齐：径向高光 + 竖向渐变 + `blur(calc(24px * t))` + `saturate(1 + .8t)` + 四周 inset 高光 + 均匀悬浮阴影 + 1px 渐变描边。
+
+### 视觉与稳定性收敛
+
+- **去蓝**：箭头/大纲/胶囊/描边里的蓝色高光与染色全部改中性白，深色填充不再带冷蓝；饱和度下调（玻璃 1.6 / 胶囊 120%），描边更细（外轮廓 `.4px` peak `.12`、图标 `.35px` peak `.09`、大纲/胶囊 1px 渐变描边）。
+- **箭头悬停**：只剩边缘高光变亮，无位移、无阴影加深、无底色加深；图标胶囊 `.ap-iconCapsule` 自 0.8.71 起是 28px 的**纯高光标记**（顶部径向反光 + 0.35px  conic 细光圈，无自身背景、无 backdrop-filter），避免与按钮自身的液态玻璃叠层冲突。
+- **发送按钮**：图标切换改为纯 `opacity .22s` 淡入淡出，移除缩放；悬停时宿主 `background-color` 被显式 `transparent!important` 覆盖，避免露出圆角矩形底。
+- **胶囊玻璃感**：在较低透明度下仍保留至少 6px 模糊（`max(6px, 24px * t)`），并提高径向高光与亮度，避免「透明到看不见」。
+- **浅色主题**：画布底色跟随 DSH 原生白色，玻璃亮度/阴影单独调校，白底上仍能看清轮廓；输入框蓝色焦点环由 `focusRing` 独立开关控制。
+- **代码审查修复**：大纲浮层 `Esc` 关闭后焦点回到三横线按钮；胶囊按压的 DOM 监听在 dispose 时解绑；会话切换与引脚恢复的回调带 sessionKey 校验；Star 按钮 fetch 加超时；弹簧参数收敛为共享常量 `SPRING_K=520 / SPRING_C=31 / SPRING_SUB=1/240`；预加载队列上限 20 条 FIFO 淘汰；移除 CSS `@layer` 包裹（分层样式优先级低于宿主的未分层样式，曾导致输入框蓝环与开关失效），改由 `html[data-ap-uiskin]` 选择器特异性保证隔离。

@@ -39,11 +39,11 @@ Centered on "smoother scrolling", it reworks several rough spots in DSH's native
 - **Answer end: pinned to bottom → smooth return to answer start (core)** — Natively an answer ends at the bottom and long answers need a big manual scroll up; with this on, when you wait at the bottom, the answer smoothly scrolls back to its first line as soon as it ends, so you read from the top. Landing point can be "Answer start" or "Your question"; an overly long question auto-adjusts so both are visible.
 - **Switching away and back: return where you were reading (opt-in take-over)** — When you switch to another session and come back, the plugin remembers the reading position you left (whether after an answer landing, while streaming, or where you manually scrolled or jumped via the outline). It stores the position relative to an anchor row and, when needed, pages in earlier history automatically before landing back at the same place. The moment you touch the wheel or touch after returning, the plugin lets go and never pulls you back; in Off mode all scrolling is handed back to DSH.
 - **Scroll rhythm: follow or stay at the top, your choice (three modes)** — "Return to start": follow normally while generating, then smoothly return to the start when done; "Pin to start": pin the answer's start to the top while streaming, show the arrow only when content overflows, click it to smoothly scroll to the bottom and, if generation isn't finished, hand control back to DSH to keep following; "Off": the plugin never takes over scrolling, leaving DSH's default follow behaviour (the arrow and outline still work).
-- **Jump-to-bottom arrow: hard-pop button → liquid glass + smooth appearance** — The native arrow pops in and out abruptly; reworked into a translucent lens with frame-by-frame appearance animation (float up or fade out), with adjustable duration, post-click scroll speed and opacity; the higher the opacity, the deeper the glass in dark theme and the whiter it goes in light theme. If you dislike the glass look, switch to frosted glass or a near-native plain style. Hovering the arrow (or the three-bar button inside the capsule) lifts it 2 px, deepens its shadow and darkens its fill by 8% over 150 ms ease-out, with a hand cursor; leaving reverses it smoothly. A single 24 px translucent glass capsule (with a hairline highlight rim, sitting 5 px inside the 34 px button) slides to whichever icon is selected — the chevron or the three-bar button — stretching along its travel and springing back on arrival; the travelling hover sheen is gone.
-- **Timeline navigation: plain text hint → clickable glass card** — Hover a turn's mark on the right-hand timeline to open a card with that turn's question on top and the answer's section headings below; click one to smoothly glide there; older unloaded turns show a preview, preload silently on hover, and clicking pages in that history first. Clicking the timeline mark itself also glides to that turn (since 0.8.33; an unloaded turn is paged in silently first). Switchable between frosted and liquid glass, with adjustable opacity and text colour. **First-hover delay** (400ms by default, adjustable): when sliding in from the session list, the pointer must rest on a mark for the set duration before the card opens, avoiding accidental opens while merely passing over; once open, moving diagonally to another mark requires resting on the target for 180ms before switching (so adjacent turn marks are not triggered by accident), and leaving the rail for 600ms re-arms the delay.
+- **Jump-to-bottom arrow: hard-pop button → liquid glass + smooth appearance** — The native arrow pops in and out abruptly; reworked into a translucent lens with frame-by-frame appearance animation (float up, fade in place or appear at once), with adjustable duration, post-click scroll speed and glass intensity; the higher the value, the more solid the glass — deeper in dark theme and whiter in light theme. If you dislike the glass look, switch to frosted glass or a near-native plain style. Hovering the arrow only brightens its rim highlight: no blue tint, no lift, no shadow change. A single 28 px highlight-only marker (top reflection + a 0.35 px conic rim, no second glass layer or backdrop-filter) slides to whichever icon is selected — the chevron or the three-bar button — stretching along its travel and springing back on arrival; the send button's icon swap is a pure opacity crossfade with no scaling.
+- **Timeline navigation: plain text hint → clickable glass card** — Hover a turn's mark on the right-hand timeline to open a card with that turn's question on top and the answer's section headings below; click one to smoothly glide there; older unloaded turns show a preview, preload silently on hover, and clicking pages in that history first. Clicking the timeline mark itself also glides to that turn (since 0.8.33; an unloaded turn is paged in silently first). Switchable between frosted and liquid glass, with adjustable glass intensity and text colour. **First-hover delay** (400 ms by default, adjustable): when sliding in from the session list, the pointer must rest on a mark for the set duration before the card opens, avoiding accidental opens while merely passing over; once open, moving along the rail to another mark switches immediately, and after leaving the rail the delay is re-armed.
 - **Outline inside the arrow: a hover-revealed three-bar button → a pinned outline popover** — With the Timeline outline card switch on, hovering the bottom-right jump arrow widens it into a capsule that reveals a three-bar button; click it to open a pinned outline popover above the arrow (this turn's question + the answer's headings, click any row to glide there). The popover stays open while you scroll the conversation and swaps its rows for whichever turn is at the top of the viewport (scroll-spy); click the three-bar button again, press `Esc`, or click outside to close. Clicking the arrow itself still jumps to the bottom. The active outline row sits on a translucent glass capsule that glides to the next row — stretching along the direction of travel while it moves, springing back on arrival, with a thin highlight rim.
 - **Sidebar capsule: session rows + workspace rows** — Session rows and workspace-folder rows in the left "Workspaces" sidebar both get the same translucent glass capsule as outline rows: it rests on the currently selected session and glides to whichever session or workspace row the pointer is over (stretching along the direction of travel and springing back on arrival); while the pointer is on another row, the selected session shows DSH's own selected shadow again. When the pointer leaves the sidebar the capsule fades and shrinks at its last position, then springs back onto the selected session. While the sidebar is scrolling the capsule holds its on-screen position (it does not follow the list); once the scroll ends it glides to the row under the pointer if there is one, otherwise it stays where it is. DSH's own flat hover/selected background is suppressed on those rows so it doesn't double up with the capsule. When the pointer re-enters the sidebar on a row, the capsule appears directly on that row instead of sliding over from the active one. The global panel list above the workspaces (插件 / 插件市场 / … / 更多) wears the same capsule and is linked with the workspace one: entering the panel fades the workspace capsule where it is and gives the selected session DSH’s own selected shadow back; entering the workspace fades the panel capsule the same way; whichever list you enter, the capsule appears directly on the row under the pointer and stays on the active item after a click, and scrolling the panel follows the same scroll rules as the workspace.
-- **DSH workspace liquid-glass effects** — The same glass capsule also covers a few more spots of DSH's own UI: the "More session views" three-dot button (a glass plate while hovered / with its menu open), the items of popup menus / listboxes (one glass capsule follows the pointer between them with a spring, then fades out), and the left-hand nav items of the settings dialog (the active item keeps the capsule; hovering another item springs the capsule there and restores DSH's own selected shadow on the active one; leaving the item area behaves like the workspace sidebar). Composer popups (the "+" command list, the model and permission menus) keep DSH's stock look. Appearance only — no click logic changes, and a state that turns on and off natively still does. One switch, "DSH workspace liquid-glass effects", in Settings → Scroll Response turns it all on/off; off restores the stock DSH look.
+- **DSH workspace liquid-glass effects** — The same glass capsule also covers a few more spots of DSH's own UI: the "More session views" three-dot button (a glass plate while hovered / with its menu open), the items of popup menus / listboxes including composer popups (the "+" command list, the model and permission menus; one glass capsule follows the pointer between them with a spring, then fades out), and the left-hand nav items of the settings dialog (the active item keeps the capsule; hovering another item springs the capsule there and restores DSH's own selected shadow on the active one; leaving the item area behaves like the workspace sidebar). Appearance only — no click logic changes, and a state that turns on and off natively still does. One switch, "DSH workspace liquid-glass effects", in Settings → Scroll Response turns it all on/off; off restores the stock DSH look.
 - **Extras on the settings page** — a GitHub Star button at the top-right shows the current star count and lets you star the repo directly; a Diagnostic logs switch at the bottom (off by default) records scroll, session-switch and position-restore diagnostics when enabled, showing an Export diagnostic logs button at the bottom-left; exporting clears the current capture and starts a fresh one.
 
 **Boundary**: take-over only happens when you were "at the bottom" to begin with; scrolling up through history will never yank you back to the bottom when an answer ends, and failed turns do nothing. All switches live on the dedicated "Settings → Scroll Response" page.
@@ -73,36 +73,67 @@ The plugin only cancels out jumps with reverse visual displacement at the paint 
 
 ## Settings
 
-The "Scroll Response" section of the settings panel; changes take effect immediately and persist:
+The dedicated "Settings → Scroll Response" page, grouped by effect into six titled cards; changes take effect immediately and persist:
+
+**1. Scroll & positioning** — how an answer scrolls and lands, plus the streaming tail rhythm
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| Master switch `enabled` | On | Turn off to instantly restore DSH's native scrolling and arrow |
-| Scroll mode `mode` | Back to start | Back to start / Pin to start (pins the start while streaming) / Off (leaves it to DSH) |
-| Landing point `target` | Answer start | Answer start / This turn's question (auto-adjusted for long questions) |
-| Arrow style `style` | Liquid glass | Liquid glass / Frosted glass / Plain |
-| Arrow transparency `arrowAlpha` | 70% | 0–100%, shown only for Liquid glass; 0 is opaque, 100 is most transparent |
-| Appearance animation `anim` | Move & fade | Move & fade / Fade in place |
-| Move animation duration `moveMs` | 220 ms | 60–1200 ms (step 40) |
-| Fade animation duration `fadeMs` | 180 ms | 60–1200 ms (step 40) |
-| Arrow scroll duration `returnMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
+| Scroll mode `mode` | Back to start | Back to start (smoothly return to the answer start when done) / Pin to start (pins the start while streaming; click the arrow to scroll smoothly to the bottom and keep following) / Off (leaves it to DSH) |
+| Landing point `target` | Answer start | Answer start / This turn's question (auto-adjusted for long questions); shown only for Pin to start |
 | Streaming smooth follow `smooth` | Off | Independent switch, available in Back to start and Off, mutually exclusive with Pin to start |
-| Smooth duration `smoothMs` | 140 ms | 60–360 ms (step 20) |
-| Timeline outline card `outline` | On | Independent switch |
-| Card style `outlineStyle` | Liquid glass | Liquid glass / Frosted glass |
-| Card transparency `outlineAlpha` | 70% | 0–100%, shown only for Liquid glass; 0 is opaque, 100 is most transparent |
-| Outline scroll duration `outlineScrollMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
-| Card text colour `outlineTextColor` | Auto | Auto / White / Dark |
-| First-hover delay `outlineHoverDelay` | 400 ms | 0–1500 ms (step 50), 0 = instant; the pointer must rest on a mark for the set duration before the card opens, moving between marks is instant once open, leaving the rail for 600ms re-arms the delay |
+| Smooth duration `smoothMs` | 140 ms | 60–360 ms (step 20), shown only when Streaming smooth follow is on |
+
+**2. Liquid glass appearance** — glass intensity and lighting of the arrow, outline, capsules and composer
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Arrow style `style` | Liquid glass | Liquid glass / Frosted glass / Plain |
+| Arrow glass intensity `arrowAlpha` | 30% | 0–100%, further right is more opaque; shown only for Liquid glass |
+| Card style `outlineStyle` | Liquid glass | Liquid glass / Frosted glass; shown only when the timeline outline is on |
+| Outline glass intensity `outlineAlpha` | 30% | 0–100%, further right is more opaque; shown only when the outline is on and its style is Liquid glass |
+| DSH workspace liquid-glass effects `uiCapsule` | On | Sliding sidebar session / workspace row capsules + settings left-nav capsule + "More session views" button + popup menu / list glass plates + liquid-glass sidebar and composer surfaces; off restores the stock DSH look |
+| Capsule opacity `capsuleAlpha` | 55% | 0–100%, further right is more opaque; shown only when DSH workspace liquid-glass effects are on |
+| Blue focus ring on the composer `focusRing` | On | Shows the blue focus ring and glow when the composer is focused; off hides the blue ring (hover highlight and the red error ring still work) |
+
+**3. Timeline outline** — the glass outline card opened by hovering a mark on the right-hand timeline
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Timeline outline card `outline` | On | Independent switch, separate from the master switch |
+| Card text colour `outlineTextColor` | Auto | Auto / White / Dark; shown only when the outline is on and its style is Liquid glass |
+| Outline scroll duration `outlineScrollMs` | 360 ms | 0–1200 ms (step 60), 0 = instant; independent of the arrow scroll duration |
+| First-hover delay `outlineHoverDelay` | 400 ms | 0–1500 ms (step 50), 0 = instant; switching between marks is instant once open, and the delay re-arms after leaving the rail |
 | Capsule reveal `pillReveal` | On hover | On hover / Automatic; in Automatic mode the capsule opens by itself once the outline is loaded, and collapses back into the arrow before disappearing at the bottom |
 | Collapse delay `pillLeaveMs` | 0 ms | 0–1500 ms (step 50), shown only for On hover; how long the capsule lingers after the pointer leaves before collapsing back into the round arrow, 0 = immediately |
 | Outline dismissal `outlineClose` | Default | Default / Auto-hide on leave (only for the card opened from the arrow capsule) |
 | Auto-hide delay `outlineLeaveMs` | 800 ms | 200–3000 ms (step 100), shown only for Auto-hide on leave |
-| DSH workspace liquid-glass effects `uiCapsule` | On | Sidebar session / workspace row capsule + settings dialog left-nav capsule + the "More session views" button + popup menu / list item glass plate; off restores the stock DSH look |
+
+**4. Arrow animation** — entrance / exit motion and scroll speed of the jump-to-bottom arrow
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Appearance animation `anim` | Move & fade | Move & fade (float up and grow) / Fade in place (icon stays put, opacity only) / Instant |
+| Move animation duration `moveMs` | 220 ms | 60–1200 ms (step 40), shown only for Move & fade |
+| Fade animation duration `fadeMs` | 180 ms | 60–1200 ms (step 40), shown only for Fade in place |
+| Arrow scroll duration `returnMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
+
+**5. Background colours** — customise the main conversation canvas per theme
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Dark theme background `bgDark` | Follow DSH | Colour swatch + hex input + Reset to follow DSH; applies immediately |
+| Light theme background `bgLight` | Follow DSH | Same, stored separately for light theme |
+
+**6. Diagnostics** — record scroll / session-switch / restore events when investigating a problem
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Diagnostic logs `diag` | Off | Shows an Export diagnostic logs button at the bottom-left; exporting clears the current capture and starts a fresh one |
 
 Settings are stored in `localStorage` under `dsh-scroll-response.config`, with missing fields auto-filled by defaults; the UI follows DSH's display language (中文 / English).
 
-Paired sliders in the settings page appear only for the matching choice: Liquid glass (arrow) reveals Arrow opacity; Move & fade shows just the move duration, Fade in place shows just the fade duration; Liquid glass (card) reveals Card opacity; On hover reveals Collapse delay; Auto-hide on leave reveals Auto-hide delay.
+Paired sliders in the settings page appear only for the matching choice: Liquid glass (arrow) reveals Arrow glass intensity; Liquid glass (card) reveals Outline glass intensity; Move & fade shows just the move duration, Fade in place shows just the fade duration; On hover reveals Collapse delay; Auto-hide on leave reveals Auto-hide delay.
 
 ## Timeline outline card
 
@@ -138,15 +169,11 @@ With the Timeline outline card switch on, the bottom-right jump arrow becomes a 
 - When you reach the bottom and the arrow is about to vanish: an expanded capsule first collapses left→right back into the round arrow (its right edge stays put), then fades out.
 - The popover is capped at 70% of the viewport height and scrolls inside when the list is longer.
 
-**Arrow materials**: frosted glass is even, soft and understated; liquid glass genuinely refracts the content behind it, with a rim highlight that is brighter on top and a faint chromatic fringe along the bevelled edge. One button recolours itself per theme — the higher the opacity, the deeper it goes in dark theme and the whiter in light theme.
+**Arrow materials**: frosted glass is even, soft and understated; liquid glass genuinely refracts the content behind it, with a rim highlight that is brighter on top and a faint chromatic fringe along the bevelled edge. One button recolours itself per theme — the higher the glass intensity, the deeper it goes in dark theme and the whiter in light theme.
 
 | Dark | Light |
 | --- | --- |
 | ![](docs/arrow-glass-dark.png) | ![](docs/arrow-glass-light.png) |
-
-**Full settings page** (dark theme, every option):
-
-<img src="docs/settings-full-dark.jpg" alt="Full Scroll Response settings page screenshot" width="420">
 
 For illustrated details see [Chinese detail](docs/DETAIL.zh.md) / [English detail](docs/DETAIL.md).
 
