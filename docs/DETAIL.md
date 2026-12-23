@@ -1,4 +1,6 @@
-![Window mockup: the timeline outline card with the turn's question on top, the answer's section headings listed below by H2/H3 level and clickable to jump; the hovered row on a glass capsule, and the liquid-glass capsule button at bottom right (three-bar outline + one-click jump-to-bottom arrow)](preview.jpg)
+| Dark theme · real UI | Light theme · real UI |
+| --- | --- |
+| ![Dark theme: sidebar capsule, timeline rail, conversation and blue composer focus ring](preview-dark.jpg) | ![Light theme: the same session, with clear glass layers and a blue composer focus ring on white](preview-light.jpg) |
 
 # Scroll response
 
@@ -134,7 +136,7 @@ Accessibility / fallbacks: `prefers-reduced-transparency: reduce` drops the back
 - The **Star** button at the top-right of the settings page shows the GitHub star count and opens the repository; you can star it directly.
 - The **Diagnostic logs** switch at the bottom is off by default. When enabled, it records diagnostic events for scrolling, session switching and position restoring, and shows an **Export diagnostic logs** button at the bottom-left. Exporting downloads `dsh-scroll-diag.txt`, clears the current capture and starts a fresh one for the next investigation.
 
-![Timeline outline card in dark theme](outline-dark.png)
+![Timeline outline card in dark theme](outline-dark.jpg)
 
 ![Timeline outline card in light theme](outline-light.png)
 
