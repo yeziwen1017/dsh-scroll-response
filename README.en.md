@@ -113,6 +113,7 @@ The dedicated "Settings → Scroll Response" page, grouped by effect into six ti
 | DSH workspace liquid-glass effects `uiCapsule` | On | Sliding sidebar session / workspace row capsules + settings left-nav capsule + "More session views" button + popup menu / list glass plates + liquid-glass sidebar and composer surfaces; off restores the stock DSH look |
 | Capsule opacity `capsuleAlpha` | 55% | 0–100%, further right is more opaque; shown only when DSH workspace liquid-glass effects are on |
 | Blue focus ring on the composer `focusRing` | On | Shows the blue focus ring and glow when the composer is focused; off hides the blue ring (hover highlight and the red error ring still work) |
+| Rainbow glow on the composer `focusRainbow` | On | Shows a rotating rainbow rim and a coloured glow around all four sides when the composer is focused; works together with or independently of the blue focus ring |
 
 **3. Timeline outline** — the glass outline card opened by hovering a mark on the right-hand timeline
 
