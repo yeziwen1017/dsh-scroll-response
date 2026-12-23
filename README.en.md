@@ -81,7 +81,7 @@ The "Scroll Response" section of the settings panel; changes take effect immedia
 | Scroll mode `mode` | Back to start | Back to start / Pin to start (pins the start while streaming) / Off (leaves it to DSH) |
 | Landing point `target` | Answer start | Answer start / This turn's question (auto-adjusted for long questions) |
 | Arrow style `style` | Liquid glass | Liquid glass / Frosted glass / Plain |
-| Arrow opacity `arrowAlpha` | 30% | 0–100%, shown only for Liquid glass; higher is more opaque |
+| Arrow transparency `arrowAlpha` | 70% | 0–100%, shown only for Liquid glass; 0 is opaque, 100 is most transparent |
 | Appearance animation `anim` | Move & fade | Move & fade / Fade in place |
 | Move animation duration `moveMs` | 220 ms | 60–1200 ms (step 40) |
 | Fade animation duration `fadeMs` | 180 ms | 60–1200 ms (step 40) |
@@ -90,7 +90,7 @@ The "Scroll Response" section of the settings panel; changes take effect immedia
 | Smooth duration `smoothMs` | 140 ms | 60–360 ms (step 20) |
 | Timeline outline card `outline` | On | Independent switch |
 | Card style `outlineStyle` | Liquid glass | Liquid glass / Frosted glass |
-| Card opacity `outlineAlpha` | 30% | 0–100%, shown only for Liquid glass; higher is more opaque |
+| Card transparency `outlineAlpha` | 70% | 0–100%, shown only for Liquid glass; 0 is opaque, 100 is most transparent |
 | Outline scroll duration `outlineScrollMs` | 360 ms | 0–1200 ms (step 60), 0 = instant |
 | Card text colour `outlineTextColor` | Auto | Auto / White / Dark |
 | First-hover delay `outlineHoverDelay` | 400 ms | 0–1500 ms (step 50), 0 = instant; the pointer must rest on a mark for the set duration before the card opens, moving between marks is instant once open, leaving the rail for 600ms re-arms the delay |

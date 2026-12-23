@@ -277,3 +277,164 @@ All findings from the post-0.8.53 review were fixed (normal visible behaviour is
 - **L4 minimal self-check**: new scripts/selfcheck.mjs (`npm run selfcheck`) — verifies the package/BUILD/DIAG_TAG chain, the S1/M1/M3/M4/L1/L2/L3 markers, and runs `node --check` on lib/client.js.
 
 Verified: node --check passes, selfcheck is all green (20 checks). Not re-tested in a live browser this round (pure lifecycle/cleanup changes, no change to the normal path).
+
+
+## 0.8.55 Interface liquid glass: a Liquid-glass opacity slider
+
+The Interface liquid glass card gains a "Liquid glass opacity" slider (50–100%, default 100%).
+
+- A single `--ap-ui-a` (0.5–1, default 1) multiplies every tint layer of the three big glass surfaces — the composer card `.JZLxKW_card`, the question bubble `[data-message-bubble]` and the left sidebar `.PIRFFq_sidebarCol`: the radial highlights, white vertical gradient and dark/light base gradients all use `calc(... * var(--ap-ui-a,1))`. Only the tint depth changes; the backdrop blur, inset rim highlights, text colours and all animations are untouched.
+- 100% is the 0.8.54 look. The 50% floor protects readability: below that the tint gets so thin that the text and charts behind the 24px blurred backdrop bleed through and stop being comfortable to read, so the slider stops there.
+- Config key `uiAlpha` (default 100), clamped to 50–100 in `loadConfig`; `applyUiSkin` writes it to `html`'s `--ap-ui-a`, so dragging applies instantly. The slider is hidden (like the other glass settings) when the "DSH workspace liquid-glass effects" switch is off. Cleanup removes `--ap-ui-a`.
+
+
+## 0.8.56 Interface background: Liquid glass ↔ Background colour, pick one
+
+The first row of the Interface liquid glass card is now an **Interface background** two-way choice (segmented control) instead of the "DSH workspace liquid-glass effects" switch:
+
+- **Liquid glass** (default, `uiCapsule: true`): the interface gets its glass surfaces (sidebar, composer, bubbles, buttons, menus …); below it appear the "Liquid glass opacity" slider and the blue focus-ring switch. The canvas follows DSH's native tone (no custom background colour is written) and the two background-colour fields stay hidden.
+- **Background colour** (`uiCapsule: false`): every glass surface is off (`data-ap-uiskin` removed); below it only the "Dark theme background" and "Light theme background" colour fields appear (default follows DSH) so the solid canvas colour can be customised. Previously those fields only existed while the switch was on.
+- Implementation: `setBgTone()` clears the dynamic `<style id="ap-bg-tone">` in glass mode and only writes the colour rules in background-colour mode, keyed on `html[data-ap-bgtone] body` instead of `html[data-ap-uiskin] body`; `applyUiSkin` sets `data-ap-bgtone="1"` on html in colour mode (removes it in glass mode) and cleanup removes it too. The two modes are mutually exclusive: the glass canvas always uses DSH's native tone (custom colours are kept in config and come back when switching back to Background colour).
+- New i18n keys `uiBg` / `uiBgDesc` / `uiBgGlass` / `uiBgColor` (zh + en); the tail of `uiAlphaDesc` now says it only applies while Interface background is set to Liquid glass.
+
+## 0.8.57 Fix the Interface-background scope: it only governs the right-hand conversation canvas, not the glass skin
+
+0.8.56's Interface-background choice reused `uiCapsule`, so picking Background colour switched the entire liquid-glass skin and capsules off — wrong. 0.8.57 decouples them:
+
+- New config key `bgMode` (`"glass"` default / `"color"`); the segmented control reads/writes it. `uiCapsule` is no longer touched by this choice (stays on), so every glass surface, capsule, button, menu and settings glass keeps working.
+- **Only the right-hand conversation background changes**: `setBgTone()` no longer writes `--dsw-alias-bg-base` on `body`; it writes `html[data-ap-bgtone] .kiGsTW_root{--dsw-alias-bg-base: <dark>}` (and the light-theme `body:not([data-ds-dark-theme]) .kiGsTW_root` variant), leaving the sidebar, composer, bubbles, buttons etc. untouched. `data-ap-bgtone` now means Background-colour mode only.
+- **Liquid-glass mode paints a glass pane on the conversation canvas**: new CSS `html[data-ap-uiskin]:not([data-ap-bgtone]) .kiGsTW_root` — the same sheen gradients + backdrop blur + inset bevel as the sidebar, every alpha multiplied by `var(--ap-ui-a,1)`, so the Liquid-glass opacity slider now also tunes the conversation background (falls back to plain `--dsw-alias-bg-base` under `prefers-reduced-transparency`).
+- Migration: configs saved by 0.8.56 (which stored the choice in `uiCapsule:false`) become `bgMode:"color"` with `uiCapsule` restored to true — the glass stays on.
+- Copy: `uiBgDesc`, `uiAlphaDesc`, `bgDarkDesc`, `bgLightDesc` now refer to the right-hand conversation area and state that other glass effects are unaffected. Version 0.8.57.
+
+## 0.8.58 Brighten the liquid-glass conversation background so the glass is actually visible
+
+The glass pane 0.8.57 painted on `.kiGsTW_root` was far too faint (top-left white sheen .045, base tint 43/44/48 at .34). Over the #151517 dark canvas it still rendered around 30 and read as flat black — no visible liquid glass at all. 0.8.58 strengthens only the conversation-background recipe (other glass surfaces untouched):
+
+- Base layers: `rgba(56,60,70,.62) → rgba(42,46,56,.74)` (was .34/.42), top-left white sheen .045→.11, top-right cool-blue sheen .04→.11, new bottom-right violet reflection .07 (rgb(130,110,255)), vertical white gradient .018/.004/.010→.050/.018/.035.
+- Inset shadows: top 1.5px highlight .20→.32, new 1px left highlight .10, bottom .06→.10, plus a 42px top inner glow .12 and a 120px cool-blue inner glow .06.
+- Light theme scaled likewise: top-left .34→.50, top-right blue .14→.22, vertical .20/.06/.12→.32/.10/.18, base (250,250,252,.34)/(244,245,248,.42) → (236,241,250,.50)/(226,235,248,.62), inset shadows strengthened.
+- Every alpha is still multiplied by `var(--ap-ui-a,1)` so the Liquid-glass opacity slider keeps scaling this background; Background-colour mode (data-ap-bgtone) is unaffected and the glass CSS does not apply.
+- Screenshot sampling (dark, uiAlpha 100): conversation top-left 39,40,43 → **82,84,92**, middle 30,30,33 → **44,46,54**, top-right 32,34,37 → **55,58,68**; sidebar stays 27,27,28. Version 0.8.58.
+
+## 0.8.59 Conversation "liquid glass" background: Apple Liquid Glass (clear glass, not frosted glass)
+
+0.8.58's "make it brighter" approach was rejected: stacking more opaque tint is not liquid glass. 0.8.59 redoes the `.kiGsTW_root` layer (Interface background → Liquid glass) along Apple's Liquid Glass material notes — the glass stays colourless, the middle lets the canvas through, and the material feel comes from light at the edges:
+
+- **Transparency back within 0.08–0.18**: the .62–.74 grey plate of 0.8.58 is gone; the base tint is `rgba(130,150,185,.10)`, the top-left / top-right / bottom-right spectral layers .10 / .05 / .035, the vertical gradient .055/.012/.008/.028 — all multiplied by `--ap-ui-a`.
+- **Backdrop blur**: `backdrop-filter: blur(20px) saturate(180%) contrast(105%)` (0.8.58 only had blur+saturate).
+- **Edge highlight / refraction**: `.kiGsTW_root::after` draws a 1px refracting rim with `padding:1px` + `mask-composite: exclude`, fading from warm white .46 at the top to a cool blue glint (.06→.24) at the bottom; plus `inset 0 1px 0 rgba(255,255,255,.44)` bright edge, four 1px inset highlights, `inset 0 14px 22px -14px` top bevel glow and `inset 0 -22px 30px -26px rgba(0,0,0,.45)` bottom thickness.
+- **Pointer-following specular**: apply() now has `onSpecularMove` (document pointermove, rAF-throttled, one `getBoundingClientRect` per frame) that turns the pointer position into `--ap-spec-x / --ap-spec-y` (percent, written to html's style); the first radial-gradient layer uses `at var(--ap-spec-x,22%) var(--ap-spec-y,-12%)` so the highlight follows. dispose removes the listener, cancels the rAF and removes both properties.
+- **Depth**: outer shadow `0 26px 56px -26px rgba(0,0,0,.60)` + `0 0 0 1px rgba(255,255,255,.08)` outer hairline, so the pane reads as floating.
+- Light theme gets its own set: base `rgba(232,241,255,.14)`, sheen .60/.10, top edge .92, rim ::after white/cool-blue (.90→.10→.14→.55), outer shadow a soft blue-grey .20.
+- Under `prefers-reduced-transparency: reduce` it falls back to the plain `--dsw-alias-bg-base` (no backdrop-filter / box-shadow / ::after).
+- Refraction trade-off: the plugin already has SVG feDisplacementMap refraction (installLens, used on capsules/cards since 0.8.2), but behind this pane is DSH's flat canvas colour and displacing a uniform colour shows nothing — the edge refraction is therefore faked with the gradient rim + bevel glow, the closest pure-CSS approach.
+- Measured (CDP, 1600×1000 viewport, 2x screenshot): top 1px rim 205,206,208; gradient 74→56 below the edge; top-left 49,50,56, middle 30,31,38; colour mode / uiAlpha scaling unchanged; `--ap-spec-x=72.0%`, `--ap-spec-y=18.0%` update on pointermove. Version 0.8.59.
+
+
+## 0.8.60 Conversation glass loses its base tint, smaller specular, and the capsule stutter is fixed
+
+- **No base tint** (the user asked for "glass in its natural colour"): the flat `rgba(130,150,185,.10)` fill and the two coloured radials (cool blue .05 / purple .035) are gone from `.kiGsTW_root`, light theme likewise (`rgba(232,241,255,.14)`, blue layer). What remains is the vertical white sheen gradient (.055/.012/.008/.028 light .30/.08/.05/.16, times `--ap-ui-a`) plus the rim and the specular. The `inset 0 0 70px rgba(140,190,255,.05)` glow was dropped too.
+- **Smaller specular**: from 52%×40% down to 26%×20%, now a separate compositing layer `.kiGsTW_root > .ap-lgSpec > i` (`position:absolute; width:26%; height:20%; radial-gradient(closest-side, rgba(255,255,255,.10), transparent)`, light .60) moved with `transform: translate3d(...)`.
+- **Cause of the stutter (the new background did cause it)**: 0.8.59 wrote `--ap-spec-x/--ap-spec-y` on `<html>` in the pointermove rAF; custom properties inherit, so the whole document's style was recalculated every frame. Measured (1600×1000, rAF gaps over 1.5s): idle 8.3ms (p50 8); moving 22.6ms (p50 25, 43 of 66 frames >20ms); with those two var writes suppressed 8.3ms. 0.8.60 only changes `.ap-lgSpec > i`'s transform (compositor-only): moving 8.3ms, p50 8, no >20ms frames — identical to idle.
+- **Seeding**: if `.kiGsTW_root` exists at apply time the layer is created and placed at the default (22%, -2%) spot; on the home view a 700ms lightweight poll (specPollTick) creates it once a conversation opens (cleared on dispose). `z-index:-1` + `.kiGsTW_root{isolation:isolate}` puts the highlight above the pane background and below the content (centre 42,42,45 vs surrounding 18,18,22, text intact).
+- `prefers-reduced-transparency: reduce` hides `.ap-lgSpec`; dispose removes the listener, cancels rAF, clears the timeout and removes the layer. Version 0.8.60.
+
+
+## 0.8.61 Composer glass gets its near-opaque backing back (fixes chat text overlapping the input text)
+
+Feedback: the composer's liquid glass is too transparent — when answer text sits behind the composer, it overlaps the input text and is hard to read; "a previous version had fixed this". 0.8.46 had lowered the composer base tint to `.34/.42` for see-through glass; this restores what 0.8.38 did:
+
+- The last layer of `.JZLxKW_card`'s background goes back to dark `rgba(43,44,48,.94) → rgba(37,38,42,.96)` and light `rgba(250,250,252,.94) → rgba(244,245,248,.96)` (still multiplied by `--ap-ui-a`).
+- `backdrop-filter: blur(24px) saturate(180%)`, top sheen wash, cool-blue radial, `::before` 1px rim, inner bevel/shadow and the blue focus ring are unchanged — only the base tint alpha.
+- The question bubble is untouched (.34/.42). The "Liquid glass opacity" slider at 100% shows the restored look.
+
+
+## 0.8.62 Conversation glass matches the sidebar's see-through look; background-colour switch; opacity slider now also scales blur; specular deformation
+
+- **Why the right side was black**: on macOS the desktop app's frame/body are transparent (window vibrancy reaches the sidebar), but `.PIRFFq_centerCol` painted `background: var(--dsw-alias-bg-base)` (#151517) over the whole conversation column. New rule: `html[data-ap-uiskin]:not([data-ap-bgtone])[data-platform="darwin"] .PIRFFq_frame .PIRFFq_centerCol, ... .PIRFFq_rightbarCol { background: transparent !important }`, so the conversation glass now shows what is behind the app window just like the sidebar.
+- **Same glass as the sidebar** (liquid-glass mode only): `.kiGsTW_root` dark background now uses the sidebar's `radial-gradient(130% 55% at 8% 0%, .016 …) + linear-gradient(180deg, .008/.001/.004)`; light uses the sidebar's `.12/.09/.035/.06`; `backdrop-filter` becomes `blur(24px) saturate(190%)` (light 170%). The pane's old dark gradient / `contrast(105%)` are gone; rim and inner bevel stay. `[data-composer-seat]` no longer paints its 30px bg-base gradient strip in glass mode. Rules only apply without `data-ap-bgtone` (colour mode unchanged).
+- **Settings: the 「界面背景」 two-option Seg is now a 「使用背景色」 switch**: on = custom background colour (dark/light colour fields shown), off = liquid glass (dark/light follow the sidebar glass colour). Default off. The opacity slider and the blue focus-ring switch are now shown in both modes.
+- **Opacity slider also scales blur**: sidebar/pane `backdrop-filter: blur(24px)` → `blur(calc(24px * var(--ap-ui-a,1)))` (50% → 12px, 100% → 24px); alpha multiplication unchanged. Composer cards / question bubbles keep their own blur (alpha only).
+- **Smaller specular + slight deformation on move**: `.ap-lgSpec > i` 26%×20% → 16%×12% (343×183 → 211×110 at 1600×1000). `placeSpec(layer, px, py, angle, sx, sy)` writes `rotate(angle) scale(sx, sy)`; the pointermove rAF computes `speed = min(1, |v| / 1.6 px/ms)`, `scale(1 + 0.14·speed, 1 − 0.10·speed)` stretched along `atan2(dy,dx)`, with `.ap-lgLive` disabling the transition; 90ms after the pointer stops `.ap-lgLive` is removed and the transform is reset to `rotate(0) scale(1,1)`, eased by `transition: transform .28s cubic-bezier(.22,1,.36,1)`. Only pointer moves inside the `.kiGsTW_root` rect count. dispose clears `specStopTimer`.
+- Verified (CDP 9334, `data-platform=darwin`): centerCol backgroundColor `rgba(0,0,0,0)`; pane and sidebar backgroundImage/backdropFilter identical; `--ap-ui-a=.5` → blur(12px) on pane/sidebar, composer stays 24px; spot 211×110; moving → `scale(1.14, 0.9)` with `.ap-lgLive`, stopped → `scale(1,1)` after 600ms; pointermove outside pane doesn't change transform; the switch toggles `bgMode` color/glass and `data-ap-bgtone`. node --check + selfcheck pass, BUILD 0.8.62.
+
+## 0.8.63 Liquid glass transparency flipped to 0 = opaque, 100 = most transparent, and widened
+
+The "Liquid glass transparency" slider now means **0 = opaque, 100 = most transparent**, defaults to **50** (the 0.8.54 glass look, so upgrading keeps the appearance).
+
+- Slider range becomes 0–100 (`UI_ALPHA_MIN = 0`, `UI_ALPHA_MAX = 100`); default `uiAlpha` 100 → **50**.
+- Mapping (`applyUiSkin`): t = uiAlpha / 100. For t ≤ 0.5, `--ap-ui-a = 1` and `--ap-ui-solid = (0.5 − t) × 2` (0→1 solid veil); for t > 0.5, `--ap-ui-solid = 0` and `--ap-ui-a = 1 − (t − 0.5)` (50→1, 100→0.5).
+- New `--ap-ui-solid` variable: a solid dark `rgba(21,21,23,1)` / light `rgba(255,255,255,1)` veil, appended as the last background layer of the **sidebar `.PIRFFq_sidebarCol` and conversation pane `.kiGsTW_root`** (`linear-gradient(180deg, ... var(--ap-ui-solid,0) ...)`). At t=0 the glass becomes a solid colour; from t=50 up it never shows.
+- The scope now covers the **left workspace glass and the right conversation glass** tint and backdrop blur (`backdrop-filter: blur(calc(24px * var(--ap-ui-a,1)))`; 24px at t=50, 12px at t=100).
+- **The composer `.JZLxKW_card` and the question bubbles `[data-message-bubble]` no longer multiply by `--ap-ui-a`**: the `calc(X * var(--ap-ui-a,1))` multipliers were removed from those 4 blocks so the 0.8.61 near-opaque (.94/.96) base stays constant — chat text behind can no longer overlap the input text. (Their blur no longer scales either.)
+- Legacy migration: `loadConfig` maps an old `uiAlpha` (50–100 opacity scale) with `t_new = 150 − v` (old 100→50, old 50→100, appearance preserved); new saves carry `uiAlphaV: 2` (`DEFAULTS.uiAlphaV = 2`) and are not converted again.
+- `uiAlphaDesc` copy rewritten in both languages (0 opaque / 100 most transparent / default 50 / composer and bubbles unaffected); dispose also removes `--ap-ui-solid`.
+- Verified (CDP 9334, GUI 62676): default (migrated old 100) `--ap-ui-a=1`, `--ap-ui-solid=0`, sidebar/pane blur 24px, tail `rgba(21,21,23,0)`; t=0 → solid=1, tail `rgb(21,21,23)`, blur 24px; t=100 → a=.5, solid=0, blur(12px) on sidebar/pane (bubble and composer backgrounds unchanged); t=50 → a=1, blur(24px). node --check + scripts/selfcheck.mjs pass, BUILD 0.8.63.
+
+
+## 0.8.64 Liquid glass on non-conversation pages (plugin manager / plugin market) + more transparent composer
+
+- **Why black**: the 0.8.62 conversation glass only targets `.kiGsTW_root`. The plugin manager / plugin market pages put their content directly in `.PIRFFq_centerCol` (no `.kiGsTW_root`), so `.PIRFFq_frame`'s `--dsw-alias-bg-base` (#151517) still showed through.
+- **Main column glass**: new `html[data-ap-uiskin]:not([data-ap-bgtone]) .PIRFFq_centerCol:not(:has(.kiGsTW_root))` gets the same recipe as the conversation view — radial + white vertical sheen (alpha × `--ap-ui-a`), the `--ap-ui-solid` veil, and `backdrop-filter: blur(calc(24px * var(--ap-ui-a,1))) saturate(190%)` (170% light, with the light sheen recipe). `:not(:has(.kiGsTW_root))` keeps the conversation page on `.kiGsTW_root` only, no double layer.
+- **Opaque blocks inside the market**: the market paints cards / search / pills with its own tokens (`--dsw-alias-settings-card-fill` #2c2c2e, `--dsw-alias-bg-layer-1` #232324, `--dsw-alias-bg-layer-2` for pills). On `.nUhMVa_root` those three are overridden to translucent white — dark `.055 / .06 / .075`, light `.58 / .62 / .70`. The sticky search bar `.nUhMVa_stickyHead` gets `rgba(21,21,23,.62)` + `backdrop-filter: blur(18px) saturate(1.8)` (light `rgba(255,255,255,.68)`); the plain `.nUhMVa_head` is left alone (it was transparent).
+- **Composer one notch more transparent**: `.JZLxKW_card` base tint goes from `.94/.96` to **`.80/.84`** in both themes; the 24px blur, highlights, rim, inner bevel and focus ring are unchanged (question bubbles stay .34/.42).
+- **Verified** (CDP 9334, GUI 65084): plugin page centerCol has the glass `backgroundImage` and `backdrop-filter: blur(24px) saturate(1.9)`; market sticky head `rgba(21,21,23,.62)` + blur(18px), search `rgba(255,255,255,.06)`, cards `rgba(255,255,255,.055)`, pills translucent; `.nUhMVa_head` stays transparent in 发现 / 已安装; back on the conversation page centerCol is `none` (no double layer); composer base `rgba(43,44,48,.8)→rgba(37,38,42,.84)`, bubbles still `.34/.42`.
+
+
+## 0.8.65 Unified slider direction (0 = opaque, 100 = most transparent) + rebuilt outline glass (neutral frosted) + hidden outline scrollbar
+
+- **One direction for all glass dials**: `outlineAlpha` (outline card) and `arrowAlpha` (arrow) are flipped to the same transparency scale as `uiAlpha` — 0 = opaque, 100 = most transparent. Defaults go `30 → 70` (same look as the old 30% opacity). Old configs migrate in `loadConfig` (`parsed.alphaV === 2 ? v : 100 - v`); the returned object and `DEFAULTS` carry `alphaV: 2`. CSS `--ap-card-t` / `--ap-arrow-t` become `calc((100 - var(--ap-outline-alpha, 70)) / 100)` (fallback 70).
+- **Outline liquid glass rebuilt** (dark, light and the `[data-ap-lens="1"]` lens variants): t is now solidity = 1 − transparency.
+  - Dark fill: `linear-gradient(135deg, rgba(30,30,32,t), rgba(21,21,23,.99t) 62%)` — at t=1 fully opaque `rgb(30,30,32)`, no text behind shows through, and no blue cast; light: `rgba(252,252,253,t)` → `rgba(241,242,246,.99t)`.
+  - Removed `saturate()` and `brightness()` (the old dark saturate 1+.95t / brightness 1−.12t was the blue tint); backdrop blur is now `blur(calc(28px * t))` (was 20px/18px) so higher t reads as frosted glass.
+  - The chromatic sheen (blue 120,190,255 / purple 190,140,255 / orange 255,190,150) is now a white sheen (.08/.05/.05); light-mode blue-grey shadows (130,155,195) / (15,23,42) became neutral black.
+  - Lens variant too: `blur(calc(28px * t)) var(--ap-lens-card)` with no saturate/brightness/contrast.
+  - Result: 0 → solid frosted card (nothing behind it is readable), 100 → fully transparent, linear in between.
+- **Grey vertical line**: `.ap-outlineScroll` gets `scrollbar-width:none; -ms-overflow-style:none` plus a new `.ap-outlineScroll::-webkit-scrollbar{width:0;height:0;display:none}`. macOS drew its native scrollbar over the tail of the last row when reaching the last item, and its appearance changed the content width (flicker). It is now hidden; wheel/keyboard scrolling is unchanged.
+- Copy: zh/en `arrowAlphaDesc` / `outlineAlphaDesc` now say 0 = opaque, 100 = most transparent (further right = clearer).
+- Verified (CDP 9334, GUI 54592): default `--ap-outline-alpha=70`, `--ap-arrow-alpha=70`; hovering the timeline card: `backgroundImage: linear-gradient(135deg, rgba(30,30,32,.3), ...)`, `backdrop-filter: blur(8.4px)`, border `rgba(255,255,255,.165)`; set to 0 → `rgb(30,30,32)` + `blur(28px)` + border .55; 50 → 0.5 + blur(14px); 100 → alpha 0 + blur(0px); `scrollbarWidth: none`; old config `{outlineAlpha:30, arrowAlpha:30}` reloads as 70/70; empty config reloads as 70/70. `node --check` and `scripts/selfcheck.mjs` pass.
+
+
+
+## 0.8.66 Re-applied non-conversation page glass + frosted market/plugin sticky bars + composer dark tint removed (no seam corners)
+
+0.8.66/0.8.67 were rolled back to 0.8.65 when 0.8.68's body background killed desktop vibrancy. This re-lands the valid parts (without the 20.5px macOS sidebar/column seam corners added back then) and additionally removes the composer's dark base tint.
+
+- **Plugin page black band (darwin specificity)**: 0.8.62's darwin rule `html[data-ap-uiskin]:not([data-ap-bgtone])[data-platform="darwin"] … .PIRFFq_centerCol` was more specific than the 0.8.64 column glass and set `background: none` on non-conversation pages too. Scoped it to the conversation column: `… .PIRFFq_centerCol:has(.kiGsTW_root)`; other pages use `.PIRFFq_centerCol:not(:has(.kiGsTW_root))` glass.
+- **Column glass parity**: `.PIRFFq_centerCol:not(:has(.kiGsTW_root))` gets `position:relative; isolation:isolate`, the same box-shadows as `.kiGsTW_root` (dark/light) and a 1px gradient rim via `::after` (`z-index:60`, mask xor, `opacity:var(--ap-ui-a,1)`).
+- **Opaque page canvases**: `.lc-ov-page` (context insights) and `.CDG4uW_page` (scheduled tasks) inside `.PIRFFq_centerCol` → `background: transparent !important`.
+- **Market sticky head**: `.nUhMVa_root .nUhMVa_stickyHead` → dark `rgba(21,21,23,.96)` / light `rgba(255,255,255,.96)` + `backdrop-filter: blur(24px) saturate(1.8)`.
+- **Plugin page sticky header**: `.w6M7KW_pageBar[data-natural]::before` painted `var(--dsw-alias-bg-base)` (#151517, 178px tall) — the black band at the top of 插件 → same `.96` frosted tint + `blur(24px) saturate(1.8)` (dark/light).
+- **Composer dark tint removed**: deleted the bottom `linear-gradient(180deg, rgba(43,44,48,.80) 0%, rgba(37,38,42,.84) 100%)` layer (light: `rgba(250,250,252,.80) → rgba(244,245,248,.84)`) from `.JZLxKW_card`; only the white radial highlight, sheen and `backdrop-filter: blur(24px) saturate(180%)` remain.
+- Verified (CDP 9334, GUI 49837, `data-platform="darwin"`): plugin centerCol glass + `position:relative`; `pageBar::before` `rgba(21,21,23,.96)` + blur(24px) saturate(1.8); market stickyHead `rgba(21,21,23,.96)`; `.lc-ov-page` / `.CDG4uW_page` transparent; conversation centerCol still `background-image:none`; `.JZLxKW_card` background has 3 highlight layers only; screenshots + vision confirm the black band is gone, the market row matches, and the composer has no dark slab.
+
+## 0.8.67 Outline glass: the opaque end no longer goes black — colourless frosted glass instead
+
+- Feedback: pushing the outline opacity slider toward opaque turned the whole card black. `--ap-card-t` (= 1 − outlineAlpha/100) is the solidity; the old recipe was a near-black fill `rgba(30,30,32,t) → rgba(21,21,23,.99t)` plus black inset shadows — at t→1 it was a black card.
+- Now a **colourless** glass: dark `linear-gradient(135deg, rgba(255,255,255,calc(var(--ap-card-t) * .085)), rgba(255,255,255,calc(var(--ap-card-t) * .04)) 62%)`; light `rgba(255,255,255,calc(var(--ap-card-t) * .72)) → rgba(255,255,255,calc(var(--ap-card-t) * .54))`. The blur `blur(calc(28px * t))` stays (stronger frosting at t→1) and the backdrop-filter gains `saturate(190%)` (light: 170%).
+- The dark inner shadows drop from `.38` / `.62` to `.22` / `.28` — no more black tint darkening the card.
+- Result: 0 → white frosted glass (backdrop blurred, no black); 70 (default) → a faint white veil; 100 → fully transparent (as before).
+- Verified (CDP 9334, GUI 49837): with `--ap-outline-alpha=0` a mock outline card computes bg `linear-gradient(135deg, rgba(255,255,255,0.086), rgba(255,255,255,0.04) 62%)` and `backdrop-filter: blur(28px) saturate(1.9)`; screenshot vision check: the opaque end is a mid-grey translucent frosted glass, backdrop blurred, no black patch.
+
+## 0.8.68 Unified liquid-glass opacity: new composer / question-bubble / capsule sliders; pointer specular removed; arrow de-blacked; popup restored to DSH default
+
+- **Three new sliders** (`composerAlpha` "Composer liquid glass opacity", `bubbleAlpha` "Question bubble liquid glass opacity", `capsuleAlpha` "Capsule liquid glass opacity"): default 70, range 0–100, same semantics as the outline/arrow sliders — **0 is most opaque (frosted), 100 is most transparent**. `DEFAULTS`, `loadConfig` (clamp) and `applyUiSkin` (sets `--ap-composer-alpha` / `--ap-bubble-alpha` / `--ap-capsule-alpha`) are wired, with zh/en labels.
+- **One CSS formula**: `--ap-composer-t`, `--ap-bubble-t`, `--ap-capsule-t` = `calc((100 − alpha) / 30)` (dark; `/ 100` in light). t multiplies the white highlight layers and inset highlights, the `::before` opacity is further multiplied by `min(1, t)`, and every backdrop blur becomes `min(cap, base × t)` (composer `min(40px, 24px*t)`, bubble same, capsule `min(20px, 2.5px*t)`, outline `min(40px, 28px*t)`, arrow `min(30px, 14px*t)`).
+- **Outline / arrow denominators changed from 100 to 30**: default 70 now means t=1 (full strength; 0.8.65's 70 only gave 0.3); 0 → clamped to 1; 100 → 0.
+- **Arrow glass de-blacked**: the dark fill `rgba(16,22,32,.62t)/rgba(4,7,12,.34t)/rgba(52,92,150,.28t)` becomes white `rgba(255,255,255,.10t/.05t/.07t)`; bf is `saturate(1 + .8t)` with no brightness/contrast; the blue inset glow becomes white.
+- **Pointer-following specular removed** (0.8.59–0.8.62's `.ap-lgSpec`): its CSS rule and `apply`'s specRaf / specLayer / placeSpec / ensureSpecLayer / onSpecularMove / specPollTick plus dispose references are gone (`.ap-lgSpec` count 0).
+- **Composer popup returns to DSH's default surface**: `.JZLxKW_card:has([role="listbox"])` now also sets `background:var(--dsw-specific-input-major); box-shadow:var(--dsw-elevation-soft);` and `::before{opacity:0}`. Previously only bf was removed, so the menu material (#303136a3 + blur 40) still let the conversation text bleed through.
+- Verified (CDP 9334, GUI 54362, after `Page.bringToFront`): composer alpha 70 → bf `blur(24px) saturate(1.8)`; 0 → .145 highlight / blur 40; 85 → .01 / blur 12; 100 → 0 / blur 0; `::before` opacity 0 → .9, 85 → .29, 100 → 0. Bubble 0 → .086 / blur 40, 100 → 0 / 0; capsule bg 0 → .533, 100 → 0. With the listbox open the card reports `backgroundImage:none`, `bf:none`, `::before opacity 0`, box-shadow back to elevation-soft; after Esc the glass returns; `.ap-lgSpec` count 0. `node --check` / `selfcheck` pass.
+- Test note: when the Chrome window is not in front, rAF / transitions do not advance and `getComputedStyle` reports the old transition value — call `Page.bringToFront` first.
+
+## 0.8.69 Opacity dials get a real frosted end; five surfaces unified; send button joins the roving capsule; page top bands match the glass
+
+User feedback: sliding the opacity dials only whitened the surface — no true frosted look; the "+" popup background still read black; the plugin-page top band was darker than the page (a colour break); gliding onto the send button faded the capsule out and back instead of sliding like the other keys.
+
+- **Frosted ends on all five opacity dials**: new JS-set `--ap-*-solid` vars (composer/bubble/capsule/card(outline)/arrow), `solid = max(0, (70 − alpha) / 70)` — alpha 70 (default) → 0, exactly the shipped look; toward 0 it grows to 1, giving a genuinely near-opaque base fill (dark rgba(43,44,48,.94)→(37,38,42,.96), light rgba(250,250,252,.94)→(244,245,248,.96)) plus deeper backdrop blur (e.g. composer 24px→40px cap). The white highlight layers stay as-is, so "less transparent" now means frost, not milk. All t definitions clamped with `max(0, min(1, …))`.
+- **Arrow hover lift removed**: dropped `translateY(-2px)` from all three arrow variants; only the glow/rim changes remain.
+- **"+" popup background**: `.JZLxKW_card:has([role="listbox"])` restores DSH's native `var(--dsw-specific-input-major)` (#2c2c2e) + `--dsw-elevation-soft`, no backdrop-filter — verified matching, computed rgb(44,44,46).
+- **Send button joins the row capsule**: its own glass disc CSS is gone; `.JZLxKW_row` items are now every `button`, and createAccountCapsule drops its send exception — gliding from the mic key onto send slides the capsule elastically instead of fade-out/fade-in. The sending-state orbit/cloud swap stays (plus a light drop shadow so it reads without the disc).
+- **Plugin page bar / market sticky head no longer darker than the page**: the 0.8.67 flat `rgba(21,21,23,.96)!important` bands sat ON TOP of the glass column, whose blur(24px) saturate(190%) lightens the vibrant desktop backdrop — hence the break. Both bands (`.nUhMVa_stickyHead`, `.w6M7KW_pageBar[data-natural]::before`) now replicate the `.PIRFFq_centerCol` tint stack (white sheen layers + `--ap-ui-solid` base fill, same blur/saturate), so band and page are one continuous surface; scrolled content still blurs out under them.
+- package.json/BUILD → 0.8.69; node --check passes.

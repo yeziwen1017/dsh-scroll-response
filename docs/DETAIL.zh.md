@@ -293,3 +293,165 @@
 - **L4 最小自检**：新增 scripts/selfcheck.mjs（`npm run selfcheck`）——检查 package/BUILD/DIAG_TAG 一致、S1/M1/M3/M4/L1/L2/L3 的关键标记、并对 lib/client.js 跑 `node --check`。
 
 验证：node --check 通过；selfcheck 全绿（20 项）。本轮未在浏览器实测（纯生命周期/清理类改动，不改变正常路径）。
+
+
+## 0.8.55 界面液态玻璃：新增「液态玻璃透明度」滑块
+
+「界面液态玻璃」卡片新增一个「液态玻璃透明度」滑块（50–100%，默认 100%）。
+
+- 一根 `--ap-ui-a`（0.5–1，默认 1）乘在输入框卡片 `.JZLxKW_card`、问题气泡 `[data-message-bubble]`、左侧边栏 `.PIRFFq_sidebarCol` 三块液态玻璃面的全部底色层上：径向高光、白色竖向渐变、深/浅底色渐变里的每个 alpha 都写成 `calc(... * var(--ap-ui-a,1))`。只改底色浓淡，背景模糊（backdrop-filter）、内高光描边、文字颜色和所有动效不变。
+- 100% = 0.8.54 的默认观感；范围下限 50% 是为了保证文字和背后图表的可读性——再低玻璃底色太薄，24px 模糊后面的字会透出来变得难读，所以滑到头就停在那里。
+- 配置键 `uiAlpha`（默认 100），`loadConfig` 里 clamp 到 50–100；`applyUiSkin` 把它写进 `html` 的 `--ap-ui-a`，拖动立即生效；关闭「DSH工作区液态玻璃效果」开关时滑块和其它玻璃设置一起隐藏，该开关关闭时玻璃块本身也不生效。cleanup 里 removeProperty 掉 `--ap-ui-a`。
+- 中英文案 `uiAlpha` / `uiAlphaDesc` 已加；`DETAIL` + `UPDATE-PROCESS` 已记。
+
+
+## 0.8.56 界面背景：液态玻璃 ↔ 背景色，二选一
+
+「界面液态玻璃」卡片的第一项由「DSH工作区液态玻璃效果」开关改成「界面背景」**二选一**（分段按钮）：
+
+- **液态玻璃**（默认，`uiCapsule: true`）：界面铺玻璃表面（侧栏、输入框、气泡、按钮、菜单等），下方显示「液态玻璃透明度」滑块和「输入框蓝色焦点环」开关；画布跟随 DSH 原生配色（不写自定义背景色），深/浅主题背景色两项隐藏。
+- **背景色**（`uiCapsule: false`）：玻璃表面全部关闭（`data-ap-uiskin` 移除），下方只显示「深色主题背景色」「浅色主题背景色」两个颜色项（默认「跟随 DSH」），可自定义画布底色。以前这两个颜色项只在开关开时出现，现在选背景色就归它调。
+- 实现：`setBgTone()` 在玻璃模式清空动态 `<style id="ap-bg-tone">`，只在背景色模式写颜色规则；选择器从 `html[data-ap-uiskin] body` 改为 `html[data-ap-bgtone] body` —— `applyUiSkin` 在背景色模式给 html 挂 `data-ap-bgtone="1"`（玻璃模式移除），cleanup 一并移除。双方互斥：玻璃模式的画布始终是 DSH 原生色（自定义颜色仍保存在配置里，切回背景色模式恢复）。
+- 中英文新增 `uiBg` / `uiBgDesc` / `uiBgGlass` / `uiBgColor`；`uiAlphaDesc` 里「仅在开启 DSH工作区液态玻璃效果时生效」改为「仅在『界面背景』选液态玻璃时生效」。
+
+## 0.8.57 修正「界面背景」的范围：只管右侧对话区（液态玻璃 ↔ 背景色），不再关掉其它玻璃
+
+0.8.56 的「界面背景」二选一借用了 `uiCapsule` 开关，选「背景色」会把整个界面液态玻璃与胶囊效果一起关掉 —— 这是错的。0.8.57 拆开：
+
+- 新增配置键 `bgMode`（`"glass"` 默认 / `"color"`），「界面背景」分段按钮改为读写它；`uiCapsule` 不再被这个选择改动（固定保持开启，所有玻璃面、胶囊、按钮、菜单、设置的玻璃都不受影响）。
+- **只改右侧对话区背景**：`setBgTone()` 不再写 body 的 `--dsw-alias-bg-base`，改成只写对话区根节点 `html[data-ap-bgtone] .kiGsTW_root{--dsw-alias-bg-base: <深色>}`（浅色 `body:not([data-ds-dark-theme]) .kiGsTW_root`），侧栏、输入框、气泡、按钮等其它区域保持原样。`data-ap-bgtone` 只表示「背景色」模式。
+- **液态玻璃模式给对话区铺玻璃面**：新增 CSS `html[data-ap-uiskin]:not([data-ap-bgtone]) .kiGsTW_root` —— 与侧栏同款的高光渐变 + backdrop blur + inset 描边，所有 alpha 乘 `var(--ap-ui-a,1)`，所以「液态玻璃透明度」滑块也作用到对话区背景（`prefers-reduced-transparency` 时退回纯 `--dsw-alias-bg-base`）。
+- 迁移：0.8.56 把选择存在 `uiCapsule:false` 里的配置，读取时转成 `bgMode:"color"` 并把 `uiCapsule` 恢复 true（玻璃照常），老用户不用手动改。
+- 文案：`uiBgDesc`、`uiAlphaDesc`、`bgDarkDesc`、`bgLightDesc` 改为「右侧对话区」，并说明不影响其它玻璃效果。版本 0.8.57。
+
+## 0.8.58 「液态玻璃」对话区背景加亮，真正看得出玻璃
+
+0.8.57 给 `.kiGsTW_root` 铺的玻璃面配方太淡（左上角白色高光 .045、底色 43/44/48 仅 .34），叠在 #151517 的深色画布上测出来还是 30 多，肉眼就是「一片黑」，完全看不出液态玻璃。0.8.58 只调这个对话区背景的玻璃配方（不动其它玻璃面）：
+
+- 底色层：`rgba(56,60,70,.62) → rgba(42,46,56,.74)`（原 .34/.42），左上白色高光 .045→.11，右上冷蓝高光 .04→.11，新增右下角紫色反光 .07（rgb(130,110,255)），竖向白色渐变 .018/.004/.010→.050/.018/.035。
+- 内阴影：顶部 1.5px 高光 .20→.32，新增左侧 1px 高光 .10，底部 .06→.10，加 42px 顶部内发光 .12 和 120px 冷蓝内光 .06。
+- 浅色主题同样按比例加亮：左上高光 .34→.50，右上蓝 .14→.22，渐变 .20/.06/.12→.32/.10/.18，底色 (250,250,252,.34)/(244,245,248,.42) → (236,241,250,.50)/(226,235,248,.62)，内阴影同步加强。
+- 所有 alpha 仍乘 `var(--ap-ui-a,1)`，「液态玻璃透明度」滑块的缩放逻辑不变；「背景色」模式（data-ap-bgtone）不受影响，玻璃 CSS 不生效。
+- 截图取样对比（深色、uiAlpha=100）：对话区左上 39,40,43 → **82,84,92**，中部 30,30,33 → **44,46,54**，右上 32,34,37 → **55,58,68**；侧栏仍是 27,27,28。版本 0.8.58。
+
+## 0.8.59 对话区「液态玻璃」背景：Apple Liquid Glass（清透玻璃，不是毛玻璃）
+
+0.8.58 的「加亮」思路被否：拿大块不透明底色去堆亮度不是液态玻璃。0.8.59 按 Apple Liquid Glass 的材质特征重做 `.kiGsTW_root`（界面背景 → 液态玻璃）这一层，玻璃本身保持无色、中间区域透出画布，材质感改由边缘的光来给：
+
+- **通透度回到 0.08–0.18**：去掉 0.8.58 的 .62–.74 灰底，底色层只剩 `rgba(130,150,185,.10)`；左上/右上/右下的光谱层分别 .10 / .05 / .035，竖向 .055/.012/.008/.028 —— 全部乘 `--ap-ui-a`。
+- **基体模糊**：`backdrop-filter: blur(20px) saturate(180%) contrast(105%)`（0.8.58 只有 blur+saturate）。
+- **边缘高光/折射**：`.kiGsTW_root::after` 用 `padding:1px` + `mask-composite: exclude` 画一条从顶部暖白 .46 渐隐、底部带冷蓝 (.06→.24) 的 1px 折射边；再配 `inset 0 1px 0 rgba(255,255,255,.44)` 亮边、inset 四边 1px 高光、`inset 0 14px 22px -14px` 顶部倒角内光和 `inset 0 -22px 30px -26px rgba(0,0,0,.45)` 底部厚度。
+- **镜面高光跟指针**：`apply()` 里新增 `onSpecularMove`（document pointermove，rAF 节流，每帧只读一次 `getBoundingClientRect`），把指针位置换成 `--ap-spec-x / --ap-spec-y`（百分比，写到 html 的 style），第一层 radial-gradient 用 `at var(--ap-spec-x,22%) var(--ap-spec-y,-12%)` 跟着走；dispose 时移除监听、cancelAnimationFrame、removeProperty 两个变量。
+- **深度**：外投影 `0 26px 56px -26px rgba(0,0,0,.60)` + `0 0 0 1px rgba(255,255,255,.08)` 外描边，让玻璃面有悬浮感。
+- 浅色主题单独一套：底色 `rgba(232,241,255,.14)`，高光 .60/.10，顶部亮边 .92，rim ::after 换白/冷蓝渐变（.90→.10→.14→.55），外投影换淡蓝灰 .20。
+- `prefers-reduced-transparency: reduce` 时退回纯 `--dsw-alias-bg-base`，去掉 backdrop-filter / box-shadow / ::after。
+- 折射的妥协点：本插件已有 SVG feDisplacementMap 折射（installLens，胶囊/卡片用，0.8.2 起），但对话区这块玻璃背后是 DSH 的纯色画布，位移纯色什么也看不出来——所以这块的边缘折射用渐变 rim + 倒角内光来模拟，这是纯 CSS 下最接近的做法。
+- 实测（CDP，1600×1000 视口、2x 截图）：顶部 1px 亮边 205,206,208；紧贴顶边 74→56 渐隐；左上 49,50,56、中部 30,31,38；背景色模式 / uiAlpha 缩放逻辑不变；`--ap-spec-x=72.0%`、`--ap-spec-y=18.0%` 能跟着 pointermove 更新。版本 0.8.59。
+
+
+## 0.8.60 对话区玻璃去底色、聚光缩小，并修好指针高光引起的胶囊卡顿
+
+- **去掉底色**（「玻璃原色」）：删掉 `.kiGsTW_root` 背景最底层的 `rgba(130,150,185,.10)` 平涂和两块彩色 radial（右上冷蓝 .05、左下紫 .035），浅色同样删掉 `rgba(232,241,255,.14)` 与冷蓝层；现在背景只剩竖向白色 sheen 渐变（.055/.012/.008/.028，浅色 .30/.08/.05/.16，都乘 `--ap-ui-a`）＋ rim ＋ specular。box-shadow 里的 `inset 0 0 70px rgba(140,190,255,.05)` 一并删掉。
+- **聚光缩小**：跟指针的 specular 从 52%×40% 缩到 26%×20%，并改成独立的合成层 `.kiGsTW_root > .ap-lgSpec > i`（`position:absolute; width:26%; height:20%; radial-gradient(closest-side, rgba(255,255,255,.10), transparent)`，浅色 .60）。位置用 `style.transform = translate3d(...)` 写。
+- **卡顿根因**（确认是 0.8.59 新背景引起的）：0.8.59 在 pointermove 的 rAF 里往 `<html>` 写 `--ap-spec-x/--ap-spec-y`，自定义属性可继承 → 每帧整棵文档树重新计算样式。实测（1600×1000，rAF 帧间隔 1.5s）：空闲 8.3ms(p50 8)；移动 22.6ms(p50 25，66 帧中 43 帧 >20ms)；把这两个变量写入屏蔽后 8.3ms。0.8.60 只改 `.ap-lgSpec > i` 的 transform（合成器更新，不重排不重绘）：移动时 8.3ms、p50 8、无 >20ms 帧，与空闲相同。
+- **种层**：apply 时 `.kiGsTW_root` 存在就建层并摆到 (22%, -2%) 默认位；首页没有 pane 时用 700ms 轻量 poll（specPollTick）等会话打开后补建，dispose 清掉。`z-index:-1` + `.kiGsTW_root{isolation:isolate}` 让高光在面板背景之上、正文之下（实测中心 42,42,45 vs 周围 18,18,22，文字正常）。
+- `prefers-reduced-transparency: reduce` 时隐藏 `.ap-lgSpec`；dispose 移除监听、取消 rAF、clearTimeout、删层。版本 0.8.60。
+
+
+## 0.8.61 输入框玻璃恢复近不透明底衬（修背后聊天文字与输入文字重叠）
+
+用户反馈：输入框液态玻璃太透明，滚到有回答文字在输入框背后时，文字与输入框里的文字重叠看不清；「之前的版本这个问题解决过」。0.8.46 把输入框底衬降到 `.34/.42`（透得过去），这次恢复 0.8.38 的做法：
+
+- `.JZLxKW_card` 背景最底层底衬 alpha 回到深色 `rgba(43,44,48,.94) → rgba(37,38,42,.96)`、浅色 `rgba(250,250,252,.94) → rgba(244,245,248,.96)`（仍乘 `--ap-ui-a`）。
+- `backdrop-filter: blur(24px) saturate(180%)`、顶部高光 wash、冷蓝 radial、`::before` 1px rim、内斜面/投影、蓝色焦点环都不变；只改底衬 alpha。
+- 问题气泡不改（仍是 .34/.42）；「液态玻璃透明度」滑块在 100% 时就是恢复后的样子。
+
+
+## 0.8.62 对话区玻璃同左侧透底、背景色开关、透明度滑块管模糊、光晕形变
+
+- **右侧黑底的原因**：macOS 桌面端 DSH 的 `frame/body` 本来就是透明的（窗口 vibrancy 可以直接透到侧栏），但 `.PIRFFq_centerCol` 自己铺了 `background: var(--dsw-alias-bg-base)`（#151517），把右侧对话区刷成了不透明黑。新增规则：`html[data-ap-uiskin]:not([data-ap-bgtone])[data-platform="darwin"] .PIRFFq_frame .PIRFFq_centerCol, ... .PIRFFq_rightbarCol { background: transparent !important }`（右侧边栏列一并透明），于是对话区玻璃背后和左侧一样能透出客户端后方的内容。
+- **对话区玻璃与左侧同款**（仅在液态玻璃模式）：`html[data-ap-uiskin]:not([data-ap-bgtone]) .kiGsTW_root > .ap-lgSpec > i` 那层之外，`.kiGsTW_root` 的深色背景改用侧栏的 `radial-gradient(130% 55% at 8% 0%, .016 …) + linear-gradient(180deg, .008/.001/.004)`，浅色用侧栏的 `.12/.09/.035/.06`；`backdrop-filter` 也用侧栏同款 `blur(24px) saturate(190%)`（浅色 170%）。原来 pane 的深色渐变 / `contrast(105%)` 删掉，只保留 rim/内斜面。`[data-composer-seat]` 在液态玻璃模式下不再画底部 30px 的 bg-base 渐变条（`background-image:none!important`）。背景色模式（`data-ap-bgtone`）下这些规则都不生效，维持原样。
+- **设置页「界面背景」二选一 → 「使用背景色」开关**：开 = 用自定义背景色（下方显示深色/浅色主题颜色），关 = 液态玻璃（深色/浅色各自跟随左侧边栏的玻璃颜色）。原 `TogetherSeg` 删除，改为 `SettingRow + Switch`；默认关闭（液态玻璃）。`uiAlpha` 滑块和「输入框蓝色焦点环」开关现在两种模式下都显示。
+- **透明度滑块同时调模糊**：侧栏与对话区的 `backdrop-filter: blur(24px)` 改为 `blur(calc(24px * var(--ap-ui-a,1)))`——50% 时 blur 12px、100% 时 24px；透明度（alpha）乘法不变。输入框、问题气泡只按 alpha 变，blur 不参与缩放。
+- **光晕更小 + 移动时轻微形变**：`.ap-lgSpec > i` 由 26%×20% 缩到 16%×12%（1600×1000 下 343×183 → 211×110）。`placeSpec(layer, px, py, angle, sx, sy)` 现在在 transform 里同时写 `rotate(angle) scale(sx, sy)`；pointermove 的 rAF 里按速度 `speed = min(1, |v| / 1.6 px/ms)` 算形变：`scale(1 + 0.14·speed, 1 - 0.10·speed)`，方向 `atan2(dy,dx)` 沿移动方向拉伸（`.ap-lgLive` 关掉 transition）；指针停下 90ms 后移除 `.ap-lgLive` 并写回 `rotate(0) scale(1,1)`，由 `transition: transform .28s cubic-bezier(.22,1,.36,1)` 缓缓回正。只在 `.kiGsTW_root` 矩形内的 pointermove 生效（矩形外移动直接忽略，不改 transform）。dispose 时 `clearTimeout(specStopTimer)`。
+- 验证（CDP 9334，`data-platform=darwin`）：centerCol backgroundColor `rgba(0,0,0,0)`（0.8.61 为 rgb(21,21,23)）；pane 与 sidebar 的 backgroundImage、backdropFilter 完全一致（blur(24px) saturate(1.9)）；`--ap-ui-a=.5` → pane/sidebar `blur(12px)`，composer 卡片仍 `blur(24px)`；spot 211×110；移动时 `rotate(0deg) scale(1.14, 0.9)` 且 `.ap-lgLive` 为 true，停 600ms 后 `scale(1,1)` 且 class 消失；对话区外 pointermove 不改 transform；设置页「使用背景色」开关：开 → `bgMode:"color"`、`data-ap-bgtone=1`、centerCol 回到 rgb(21,21,23)、出现深/浅色选项，关 → `bgMode:"glass"`、属性移除。node --check + selfcheck 通过，BUILD 0.8.62。
+
+## 0.8.63 液态玻璃透明度改为「0 = 不透明，100 = 最透明」，并扩大作用范围
+
+「液态玻璃透明度」滑块的语义翻转并扩大范围：**0 = 不透明，100 = 最透明**，默认 **50**（正好是 0.8.54 的玻璃观感，升级后观感不变）。
+
+- 滑块范围改为 0–100（`UI_ALPHA_MIN = 0`，`UI_ALPHA_MAX = 100`），默认值 `uiAlpha` 100 → **50**。
+- 映射（`applyUiSkin`）：t = uiAlpha / 100。t ≤ 0.5 时 `--ap-ui-a = 1`、`--ap-ui-solid = (0.5 − t) × 2`（0→1 纯色遮罩）；t > 0.5 时 `--ap-ui-solid = 0`、`--ap-ui-a = 1 − (t − 0.5)`（50→1，100→0.5）。
+- 新增变量 `--ap-ui-solid`：纯深色 `rgba(21,21,23,1)` / 纯浅色 `rgba(255,255,255,1)` 的遮罩层，作为**侧栏 `.PIRFFq_sidebarCol` 与对话区 `.kiGsTW_root`** 的 background 最后一层 `linear-gradient(180deg, ... var(--ap-ui-solid,0) ...)`；t=0 时把玻璃完全盖成纯色（不透明），t=50 及以上完全不出现。
+- **作用范围扩大到左侧工作区玻璃 + 右侧对话区玻璃**的底色与背景模糊（`backdrop-filter: blur(calc(24px * var(--ap-ui-a,1)))`，t=50 时 24px、t=100 时 12px）。
+- **输入框 `.JZLxKW_card` 与问题气泡 `[data-message-bubble]` 不再乘 `--ap-ui-a`**：去掉这 4 个样式块里的 `calc(X * var(--ap-ui-a,1))` 乘法，保持 0.8.61 的 .94/.96 近不透明底衬，避免输入文字与背后聊天文字重叠看不清（输入框模糊也不再随滑块变）。
+- 旧配置迁移：`loadConfig` 读入旧 `uiAlpha`（50–100 不透明度口径）时 `t_new = 150 − v`（旧 100→50、旧 50→100，观感保持）；新值写 `uiAlphaV: 2`（`DEFAULTS.uiAlphaV = 2`），已迁移的不再换算。
+- `uiAlphaDesc` 中英文案重写（0 不透明 / 100 最透明 / 默认 50 / 不再影响输入框与气泡）；dispose 时 `removeProperty("--ap-ui-solid")`。
+- 验证（CDP 9334，GUI 62676）：默认（旧 100 迁移后）`--ap-ui-a=1` `--ap-ui-solid=0`，侧栏/对话区 bdf 24px、背景尾段 `rgba(21,21,23,0)`；t=0 → solid=1、尾段 `rgb(21,21,23)` 全不透明、bdf 24px；t=100 → a=.5、solid=0、侧栏/对话区 blur(12px)（气泡与输入框背景全程不变）；t=50 → a=1、blur(24px)。node --check + scripts/selfcheck.mjs 通过，BUILD 0.8.63。
+
+
+## 0.8.64 非对话页面的液态玻璃（插件 / 插件市场）+ 输入框更透
+
+- **黑底来源**：0.8.62 的对话区玻璃只挂在 `.kiGsTW_root`；插件管理页 / 插件市场页的 `.PIRFFq_centerCol` 里没有 `.kiGsTW_root`，露出的还是 `.PIRFFq_frame` 的 `--dsw-alias-bg-base`（#151517）→ 上方和背景仍是黑色。
+- **主列玻璃**：新增 `html[data-ap-uiskin]:not([data-ap-bgtone]) .PIRFFq_centerCol:not(:has(.kiGsTW_root))`，套用与对话区同款的玻璃配方：radial + 白色竖向 sheen（alpha 乘 `--ap-ui-a`）+ `--ap-ui-solid` 纯色遮罩层 + `backdrop-filter: blur(calc(24px * var(--ap-ui-a,1))) saturate(190%)`（浅色 170%，并换浅色 sheen 配方）。`:not(:has(.kiGsTW_root))` 保证对话页仍走 `.kiGsTW_root`、不会叠两层。
+- **插件市场内部的黑块**：市场用自己的设计令牌把卡片/搜索框/胶囊刷成实色（`--dsw-alias-settings-card-fill` #2c2c2e、`--dsw-alias-bg-layer-1` #232324、`--dsw-alias-bg-layer-2` 胶囊）。在 `.nUhMVa_root` 上覆盖三个令牌为半透明白：深色 `.055 / .06 / .075`，浅色 `.58 / .62 / .70`。吸顶搜索条 `.nUhMVa_stickyHead` 另给 `rgba(21,21,23,.62)` + `backdrop-filter: blur(18px) saturate(1.8)`（浅色 `rgba(255,255,255,.68)`）；普通 `.nUhMVa_head` 不加（否则会把原本透明的页头刷黑）。
+- **输入框再透一档**：`.JZLxKW_card` 的底衬深/浅都从 `.94/.96` 改为 **`.80/.84`**；blur 24px、高光、rim、内斜面、焦点环不变（问题气泡仍 .34/.42）。
+- **验证**（CDP 9334，GUI 65084）：插件页 centerCol `backgroundImage` 为玻璃配方、`backdrop-filter: blur(24px) saturate(1.9)`；插件市场 `.nUhMVa_stickyHead` `rgba(21,21,23,.62)` + blur(18px)、搜索框 `rgba(255,255,255,.06)`、卡片 `rgba(255,255,255,.055)`、胶囊半透明；`已安装` 与 `发现` 页的 `.nUhMVa_head` 仍透明；回到对话页 centerCol 为 `none`（不叠层）；输入框底层为 `rgba(43,44,48,.8)→rgba(37,38,42,.84)`、气泡仍是 `.34/.42`。
+
+
+## 0.8.65 滑块统一为「0 = 不透明，100 = 最透明」；大纲玻璃重做（中性色磨砂）；隐藏大纲滚动条
+
+- **滑块方向统一**：`outlineAlpha`（大纲卡片）和 `arrowAlpha`（箭头）翻转成与 `uiAlpha` 相同的透明度口径（0 = 不透明，100 = 最透明）。默认值 `30 → 70`（等于原来 30% 不透明度的观感）。旧配置迁移：`loadConfig` 中 `parsed.alphaV === 2 ? v : 100 - v`，返回对象与 `DEFAULTS` 都带 `alphaV: 2`。CSS 的 `--ap-card-t` / `--ap-arrow-t` 由 `calc(var(--ap-outline-alpha) / 100)` 改为 `calc((100 - var(--ap-outline-alpha, 70)) / 100)`（回退值 70）。
+- **大纲液态玻璃重做**（`.ap-outline[data-style="glass"]` 深色、浅色与 `[data-ap-lens="1"]` 透镜三个变体）：t 现在表示实心度（1 − 透明度）。
+  - 深色填充 `linear-gradient(135deg, rgba(30,30,32,t), rgba(21,21,23,.99t) 62%)` —— t=1 完全不透明（`rgb(30,30,32)`），不再透出背后的字，也不发蓝；浅色 `rgba(252,252,253,t)` → `rgba(241,242,246,.99t)`。
+  - 去掉 `saturate()` 和 `brightness()`（深色原来的 saturate 1+.95t / brightness 1−.12t 是卡片发蓝的来源）；背景模糊改为 `blur(calc(28px * t))`（原来 20px/18px），t 越大越接近磨砂玻璃。
+  - 彩色 sheen（蓝 120,190,255 / 紫 190,140,255 / 橙 255,190,150）改为白色 sheen（.08/.05/.05）；浅色阴影的蓝灰 (130,155,195) 与 (15,23,42) 换成中性黑。
+  - 透镜变体也改为 `blur(calc(28px * t)) var(--ap-lens-card)`，不再叠 saturate/brightness/contrast。
+  - 效果：0 → 纯色磨砂卡（看不到背后字），100 → 完全透明，中间线性过渡。
+- **灰色竖线**：`.ap-outlineScroll` 加 `scrollbar-width:none; -ms-overflow-style:none`，并新增 `.ap-outlineScroll::-webkit-scrollbar{width:0;height:0;display:none}`。macOS 原生滚动条在滑到最后条目时出现、盖住行尾文字，出现/消失又改变内容宽度导致闪烁，现在完全隐藏（滚轮与键盘滚动不变）。
+- 文案：中英文 `arrowAlphaDesc` / `outlineAlphaDesc` 改为「0 是不透明，100 是最透明（越往右越透明）」。
+- 验证（CDP 9334，GUI 54592）：默认 `--ap-outline-alpha=70`、`--ap-arrow-alpha=70`；hover 时间线卡片 `backgroundImage: linear-gradient(135deg, rgba(30,30,32,.3), ...)`, `backdrop-filter: blur(8.4px)`, `border rgba(255,255,255,.165)`；把变量设为 0 → `rgb(30,30,32)` + `blur(28px)` + 边框 .55；50 → 0.5 + blur(14px)；100 → alpha 0 + blur(0px)；`scrollbarWidth: none`；旧配置 `{outlineAlpha:30, arrowAlpha:30}` 重载后 = 70/70；删除配置重载仍 70/70。`node --check` 与 `scripts/selfcheck.mjs` 通过。
+
+
+
+## 0.8.66 重新落地非对话页面玻璃 + 插件市场吸顶条/插件页顶部磨砂 + 输入框去深色底衬（不含接缝圆角）
+
+0.8.66/0.8.67 因 0.8.68 的 body 底色把桌面端 vibrancy 盖黑而整体回退到 0.8.65；本轮把其中有效的部分重新落地（**不带**当时一起加的 macOS 侧栏/主列接缝 20.5px 圆角），并按要求改输入框。
+
+- **插件页顶部黑带（darwin 优先级）**：0.8.62 的 `html[data-ap-uiskin]:not([data-ap-bgtone])[data-platform="darwin"] … .PIRFFq_centerCol`（特异性更高）会在 macOS 上把非对话页的 `.PIRFFq_centerCol` 也设成 `background: none`，盖掉 0.8.64 的主列玻璃 → 露出黑底。改为只对对话页生效：`… .PIRFFq_centerCol:has(.kiGsTW_root)`；其它页面走 `.PIRFFq_centerCol:not(:has(.kiGsTW_root))` 的玻璃配方。
+- **主列玻璃补齐**：`.PIRFFq_centerCol:not(:has(.kiGsTW_root))` 加 `position:relative; isolation:isolate`，套用与 `.kiGsTW_root` 同款的 box-shadow（斜面/内高光/投影，深/浅两套）和 `::after` 1px 渐变 rim（`z-index:60`、mask xor、`opacity:var(--ap-ui-a,1)`）。
+- **页面自带黑底**：`html[data-ap-uiskin]:not([data-ap-bgtone]) .PIRFFq_centerCol .lc-ov-page`（上下文洞察）与 `.CDG4uW_page`（自动化任务）`background: transparent !important`。
+- **插件市场吸顶条**：`.nUhMVa_root .nUhMVa_stickyHead` 深色 `rgba(21,21,23,.96)` / 浅色 `rgba(255,255,255,.96)` + `backdrop-filter: blur(24px) saturate(1.8)`（0.8.64 的 `.62` 太透，滚动时文字压上来；全透明更糟）。
+- **插件页顶部 sticky 磨砂**：`.w6M7KW_pageBar[data-natural]::before` 原用 `var(--dsw-alias-bg-base)`（#151517，高 178px）刷出顶部黑带 → 改同样的 `.96` 磨砂底 + `blur(24px) saturate(1.8)`（深/浅两套）。
+- **输入框去深色底衬**：`.JZLxKW_card` 背景最底下的深色 `rgba(43,44,48,.80) → rgba(37,38,42,.84)`（浅色 `rgba(250,250,252,.80) → rgba(244,245,248,.84)`）整层删除，只留白色 radial 高光、sheen 与 `backdrop-filter: blur(24px) saturate(180%)` —— 输入框和对话区玻璃一样通透，不再有一块深色板压在上面。
+- 验证（CDP 9334，GUI 49837，`data-platform="darwin"`）：插件页 centerCol `backgroundImage` 非 none、`backdrop-filter: blur(24px) saturate(1.9)`、`position: relative`；`pageBar::before` bg `rgba(21,21,23,.96)` + blur(24px) saturate(1.8)、高 178px；插件市场 stickyHead bg `rgba(21,21,23,.96)` + blur(24px) saturate(1.8)；上下文洞察 `.lc-ov-page` / 自动化任务 `.CDG4uW_page` 背景透明；对话页 centerCol 仍 `background-image: none`（不叠层）；`.JZLxKW_card` 的 backgroundImage 只剩 3 层高光（末层 `linear-gradient(rgba(255,255,255,.01)…`），bf 仍 blur(24px) saturate(1.8)。三张截图 + vision 复核：顶部黑带消失、市场行与周围同色、输入框无深灰板。
+
+## 0.8.67 大纲玻璃的不透明端不再发黑：改为无色磨砂玻璃
+
+- 用户反馈：大纲的透明度往「不透明」调，整张卡会发黑。`--ap-card-t`（= 1 − outlineAlpha/100）是实心度，旧配方是 `rgba(30,30,32,t) → rgba(21,21,23,.99t)` 近黑填充 + 黑 inset 阴影 —— t→1 就是一块黑卡。
+- 改为**无色玻璃**（深色）：`linear-gradient(135deg, rgba(255,255,255,calc(var(--ap-card-t) * .085)), rgba(255,255,255,calc(var(--ap-card-t) * .04)) 62%)`；浅色：`rgba(255,255,255,calc(var(--ap-card-t) * .72)) → rgba(255,255,255,calc(var(--ap-card-t) * .54))`。背景模糊 `blur(calc(28px * t))` 保留（t→1 磨砂更强），并在 backdrop-filter 上加 `saturate(190%)`（浅色 170%）。
+- 深色内阴影的黑色从 `.38` / `.62` 调淡到 `.22` / `.28`，不再用黑色压暗。
+- 结果：0 → 白色磨砂玻璃（背后内容被模糊，没有黑色）；70（默认）→ 淡淡的白色薄纱；100 → 完全透明（同之前）。
+- 验证（CDP 9334，GUI 49837）：`--ap-outline-alpha=0` 时 mock 大纲卡 computed bg `linear-gradient(135deg, rgba(255,255,255,0.086), rgba(255,255,255,0.04) 62%)`、bf `blur(28px) saturate(1.9)`；截图 vision 复核：不透明档为中灰半透明磨砂玻璃、背后文字被模糊、无黑块。
+
+## 0.8.68 液态玻璃透明度统一：新增输入框 / 问题气泡 / 胶囊三个滑块；去掉鼠标光晕；箭头去黑；弹窗恢复 DSH 默认底
+
+- **新增 3 个滑块**（`composerAlpha`「输入框液态玻璃透明度」、`bubbleAlpha`「问题气泡液态玻璃透明度」、`capsuleAlpha`「胶囊液态玻璃透明度」）：默认 70，范围 0–100，语义与大纲/箭头一致 —— **0 是最不透明（磨砂玻璃），100 是最透明**。`DEFAULTS` / `loadConfig`（clamp） / `applyUiSkin`（写 `--ap-composer-alpha` / `--ap-bubble-alpha` / `--ap-capsule-alpha`）全链补齐，中英文文案已加。
+- **CSS 统一公式**：`--ap-composer-t`、`--ap-bubble-t`、`--ap-capsule-t` = `calc((100 − alpha) / 30)`（深色；浅色为 `/ 100`）。t 乘进各自的白色高光层 / inset 高光；`::before` 的 opacity 再乘 `min(1, t)`；`backdrop-filter` 的 blur 变成 `min(上限, 基准 × t)`（输入框 `min(40px, 24px*t)`，气泡同，胶囊 `min(20px, 2.5px*t)`，大纲 `min(40px, 28px*t)`，箭头 `min(30px, 14px*t)`）。
+- **大纲 / 箭头的分母从 100 改为 30**：默认 70 → t=1 即全强度（0.8.65 时 70 只给 0.3 强度）；0 → t>1 被 clamp 成 1；100 → 0。
+- **箭头玻璃去黑**：深色填充从 `rgba(16,22,32,.62t)/rgba(4,7,12,.34t)/rgba(52,92,150,.28t)` 改为白色 `rgba(255,255,255,.10t/.05t/.07t)`；bf 改 `saturate(1 + .8t)`，去掉 brightness/contrast；底部蓝光 inset 改白光。
+- **去掉鼠标跟随光晕**（0.8.59–0.8.62 的 `.ap-lgSpec`）：CSS 规则、`apply` 里的 specRaf / specLayer / placeSpec / ensureSpecLayer / onSpecularMove / specPollTick 以及 dispose 里的引用全部删除（`.ap-lgSpec` count 0）。
+- **输入框弹层打开时恢复 DSH 默认**：`.JZLxKW_card:has([role="listbox"])` 除了 `backdrop-filter:none` 再补 `background:var(--dsw-specific-input-major); box-shadow:var(--dsw-elevation-soft);` 并 `::before{opacity:0}`。之前只去掉了 bf，弹窗材料（#303136a3 + blur 40）仍透出后面的对话文字。
+- 验证（CDP 9334，GUI 54362，Page.bringToFront 后测）：composer alpha 70 → bf `blur(24px) saturate(1.8)`；0 → 高光 .145 / blur 40；85 → .01 / blur 12；100 → 0 / blur 0；`::before` opacity 0 → .9、85 → .29、100 → 0。bubble 0 → .086 / blur 40、100 → 0 / 0；capsule bg 0 → .533、100 → 0。listbox 打开时 card `backgroundImage:none`、`bf:none`、`::before opacity 0`、box-shadow 回到 elevation-soft，Esc 关闭后玻璃恢复；`.ap-lgSpec` count 0。`node --check` / `selfcheck` 通过。
+- 测试注意：Chrome 窗口不在前台时 rAF / transition 不推进，`getComputedStyle` 读到的过渡值会停在旧值 —— 测试前先 `Page.bringToFront`。
+
+## 0.8.69 透明度滑块真正变成「磨砂」端；输入框/气泡/胶囊/箭头/大纲五路统一；发送按钮并入滑动胶囊；页面顶部条与玻璃同色
+
+用户反馈：透明度滑块调到底只是变白，看不到「磨砂不透」的层次；「+」弹窗背景还是黑的；插件页顶部一条比页面深（断层）；鼠标滑过发送按钮时胶囊会消失再出现，不像其它键那样滑过去。
+
+- **五个透明度滑块加「磨砂端」**：新增 JS 写入的 `--ap-*-solid`（composer/bubble/capsule/card(大纲)/arrow），公式 `solid = max(0, (70 − alpha) / 70)`——alpha=70（默认）→ 0，就是出厂观感；往 0 拉 → 长到 1，此时表面获得真正的近不透明底衬（深 rgba(43,44,48,.94)→(37,38,42,.96)，浅 rgba(250,250,252,.94)→(244,245,248,.96)）且 backdrop blur 随 solid 加深（如输入框 24px→40px 封顶）。之前「更不透明＝更白」的问题解决：白层保持原样，磨砂由底衬+blur 承担。所有 t 定义统一加 `max(0, min(1, …))` 夹取，alpha>70 也不会出负值。
+- **箭头悬停不再上浮**：删掉 `[data-answer-pin-arrow]:hover{translateY(-2px)}`（三个变体），只保留高光和 rim 变化。
+- **「+」弹窗背景**：`.JZLxKW_card:has([role="listbox"])` 恢复 DSH 原生 `var(--dsw-specific-input-major)`(#2c2c2e) + `--dsw-elevation-soft` 阴影、去 backdrop-filter——实测规则命中、computed rgb(44,44,46)，弹窗回到 DSH 默认观感。
+- **发送按钮并入行胶囊**：删掉它自己的玻璃圆盘（径向渐变/blur/内阴影全套），`.JZLxKW_row` 的 item 从 `button:not(.JZLxKW_primary)` 改为全部 `button`，accountCapsule 也不再给行内按钮开特例——现在从录音键滑到发送键，胶囊直接弹性滑过去，不再淡出重进。发送态的轨道光/云图标切换保留（补了个轻 drop shadow 让它脱离玻璃也立体）。
+- **插件页顶部条 / 市场吸顶头不再发黑**：0.8.67 的 flat `rgba(21,21,23,.96)!important` 条是盖在玻璃柱「上面」的，而柱子靠 blur(24px) saturate(190%) 把 vibrant 桌面背景提亮，所以条比页面深出一截。现在两条（`.nUhMVa_stickyHead`、`.w6M7KW_pageBar[data-natural]::before`）直接复刻 `.PIRFFq_centerCol` 的 tint 栈（白色 sheen 层 + `--ap-ui-solid` 底衬 + 同款 blur/saturate），条和页面成为同一块连续表面，滚过的内容照样被模糊看不见。
+- 版本 package.json/BUILD → 0.8.69；node --check 通过。
