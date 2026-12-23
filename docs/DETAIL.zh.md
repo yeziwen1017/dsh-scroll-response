@@ -505,3 +505,49 @@
 - **pointerdown 更轻**：去掉 `ap-capDown` 类切换、它对 `::before` 的滤镜提亮 / 2px 偏移与过渡，以及每次按下强制读取 `void capsule.offsetWidth` 触发的同步布局。每帧只有弹簧 rAF 写入 `--ap-press-x/y`，滑动中点击不再有额外的样式重算或 DOM 插入。
 - **文档**：README、两种语言的 UI-GLASS 以及 DETAIL 的点击反馈描述已同步；此条记录同时写入两份 DETAIL。
 - **验证**：本地 DSH Web 51898（插件 symlink，重新加载）上，两颗侧栏胶囊的 `.ap-capRing` 数量为 0 而 `.ap-capCore` 仍在；对 row 派发 pointerdown 后 50ms `--ap-press-x/y` 为 .964/.953、150ms 为 .955/.940，微光点 opacity 从 0 升起再回到 0（500ms 时过冲 1.0003）；`ap-capDown` 始终为 false、`::before` transform 为 none、没有创建 ring 元素。`node --check lib/client.js` 与 selfcheck（0.8.101）全部通过。
+
+## 0.8.102 菜单响应：状态镜像替代 `:has()`，菜单胶囊更轻
+
+用户反馈（m04774）：右上角「更多操作」弹出的菜单，鼠标移到最后两个条目时，液态玻璃的动画仍然明显卡顿，不如其他条目流畅。
+
+- **CSS 状态镜像**：输入框 invalid / disabled / listbox / sending、大纲 focus-visible、引导页裁剪五组 CSS 原来用 `:has()`。这会让宿主样式在任意 DOM 变更时重算大范围 `:has()` 选择器，悬停时样式重算被放大。现在改读插件维护的属性：输入框卡片 / 发送按钮上的 `data-ap-invalid="true"`、`data-ap-disabled="true"`、`data-ap-listbox="true"`、`data-ap-sending="true"`；大纲箭头的 `data-ap-pill-focus="1"`；引导页根节点的 `data-ap-guideclip="1"`。`createComposerGlassState()` 只监听相关变更、用 rAF 合并扫描，禁用 / dispose 时清除状态；大纲焦点与引导裁剪属性也在清理时移除。
+- **更省的菜单 / 条目查找**：菜单胶囊每次 scan 不再对每个条目调用 `getBoundingClientRect()`；隐藏条目仍保留在列表里，由 `pointerItem` 校验边界。胶囊仍落在悬停条目上，按压反馈逻辑不变。
+- **菜单不再写 `data-ap-capon`**：该标记只被行 / 回复胶囊的 CSS 使用。`makeZoneCapsule(container, capsule, markTarget = true)` 现在由菜单和引导页传入 `false`，只有消息操作条（行 / 回复）传 `true`；鼠标滑过最后两个菜单项不再逐个增删条目属性。（宿主自身 `:has()` 规则不归插件控制。）
+- **验证（本地 DSH Web，空闲会话，合成悬停最后两个子菜单项）**：加载 0.8.102（symlink 重新加载）后用 rAF / CDP trace 量测：进入子菜单后的主线程样式重算峰值从 31ms 降到 **14.4ms**（单次 `UpdateLayoutTree`、2144 元素、在 renderer 内），关闭界面玻璃的基线为 **16.9ms**。原 +52ms / +70ms 两次 17ms + 14.2ms 的样式重算（由逐条写属性和定时器触发）已消失；菜单胶囊仍在（打开后有 `.ap-menuCapsule`、5 个 `data-ap-menuitem`、0 个 `data-ap-capon`），悬停输入框按钮仍恰好标出一个 `button[data-ap-capon]` 与一个 `.ap-actionCapsule`。取消标记后最后两次子菜单过渡的 rAF 最大间隔为 **17.2ms / 9.3ms**（各 20 帧，无 >20ms 间隙），基线 **16.7ms / 9.4ms**；trace 报告取消标记后除那次 14.4ms React 样式重算外没有 >3ms 的更新。重复测试一致（m4 三次均为 9.3ms）。取消标记之前的 trace 显示进入子菜单后有 17ms + 20ms 的强制样式链；失效追踪把它归到 `moveTo` 增删 `data-ap-capon` 与 `makeZone` 写 `data-ap-menuhost` / `data-ap-menuitem` 触发宿主的 `:has()` 失效集。
+- **构建**：`node --check lib/client.js` 与 `scripts/selfcheck.mjs` 在 `package.json` / `BUILD = 0.8.102` 下通过；UI-GLASS（双语）和本 DETAIL 同步更新。
+
+## 0.8.103 菜单胶囊跑在合成器上：CSS translate 过渡取代 JS 弹簧
+
+用户反馈（m05606）：0.8.102 之后「更多操作」菜单最后两个条目仍然看着卡（「你改了半天还是没用啊。还是卡顿」）。
+
+- **JS 弹簧为什么会冻结**：指针滑进最后几行菜单时宿主会挂载子菜单（一次 React 提交＋附件测量），把主线程卡住约 30–50ms。旧胶囊的弹簧跑在 `requestAnimationFrame` 循环里——同一条主线程——恰好在宿主卡顿的瞬间冻在半路，卡顿感因此被放大。
+- **菜单胶囊改为 CSS 驱动**（菜单 zone 传入 `cssDrive: true`）：`cssPlace()` 改写 `style.translate`（合成器）并内联吸附宽高；胶囊 CSS 挂 `transition: opacity .14s ease, translate 220ms cubic-bezier(.4,.5,.2,.9)`，`prefers-reduced-motion: reduce` 时 `transition: none`。首帧落位先停用过渡、一次性读 `getComputedStyle`，避免从 0,0 滑入。`squash(dx,dy)` 是沿移动轴的一次性 WAAPI `scale` 拉伸（q = min(.16, dist*.0042)，240ms ease-out）——菜单胶囊滑行期间完全没有逐帧 JS。
+- **0.8.103 实测**（本地 DSH Web，真实指针扫过「更多操作」五项菜单）：
+  - 逐项慢速悬停（每项 600ms）：long-animation-frame **0 条**。
+  - 最后两项之间快速来回（140ms 停留交替＋一次快速纵向拖拽），玻璃开：715 个 rAF 样本、20 个 25–36ms 间隙，除一次 56ms React 提交（36ms 脚本）外无长帧。
+  - 关闭界面玻璃（`uiCapsule: false`，skin 属性消失、0 颗胶囊）同样扫法：622 样本、**18 个 27–31ms 间隙**——插件玻璃完全移除后同样的量级。
+  - 插件整体停用（`enabled: false`）：26 个间隙、最大 43ms。
+  - 结论：快速扫描时剩余的掉帧是宿主侧（DSH 自身菜单悬停渲染提交），插件关掉也在；胶囊本身不再冻结，因为它的过渡跑在合成器上，主线程卡住时仍继续滑动。
+- **构建**：`node --check lib/client.js` 与 `scripts/selfcheck.mjs` 在 `package.json` / `BUILD = 0.8.103` 下通过；UI-GLASS（双语）与本 DETAIL 同步更新。
+
+## 0.9.0 流式合并：三个全文档扫描节流到约 8 次/秒
+
+性能审计（用户 m05768：「可以看看还有没有性能问题的bug」）——消息流式输出期间，三个模块以 DOM 变动频率做全文档遍历，而历史列表模块早已把同款模式节流到 ~8 次/秒：
+
+- **`createSidebarCapsule` 的 schedule()**（`lib/client.js:5620+`）：流式期间每个动画帧跑一次 `sync()`。每次 sync 都全树扫 `[data-ap-menuhost]`、查会话树和面板列表；指针停在侧栏行上时 `cap.refresh()` 还要做两次 `getBoundingClientRect` 强制布局读（最坏 60 次强制 reflow/秒）。现在套用历史列表同款 120ms 尾随合并（`lastSyncAt` + `setTimeout`，≤8 次/秒）。代价：「菜单在静止指针下打开」的兜底拾取最多晚 120ms——那只是悬停高亮，菜单模块自己的 16ms 扫描和任何指针移动仍会立即摆好胶囊。
+- **发送按钮的 MutationObserver**（`lib/client.js:8876+`）：原来是 `new MutationObserver(() => scan())`——每个变动批次（微任务频率，比逐帧还密）都跑一次 `document.querySelector(SEL)` 全树遍历，整个流式期间不停。现在属性记录（`data-sending` 翻转，离散状态变化）仍然立即 `scan()`，发送图标 crossfade 即刻启动；childList 噪声（流式 token、重挂载）合并到 ≤8 次/秒。
+- **`createComposerGlassState` 的 schedule()**（`lib/client.js:8924+`）：原来只有 rAF 合并——流式期间 `scan()` 每帧最多 60 次跑 `document.querySelectorAll(CARD)` 加每卡三个 `querySelector`。现在同样 120ms 尾随合并；镜像的 `data-ap-invalid/disabled/listbox/sending` 玻璃旗标可能比宿主状态晚 ≤120ms（纯外观镜像——宿主自己的无效抖动/发送 crossfade 不受影响，crossfade 由发送按钮模块的立即路径驱动）。
+
+有意不改：菜单模块（16ms 合并——菜单挂载时胶囊要快速拾取）；`cap.refresh()` 的早退门槛 `Math.abs(ny - ty) < 0.5` 已经挡掉了大部分布局读。
+
+- **构建**：`node --check lib/client.js` 与 `scripts/selfcheck.mjs` 在 `package.json` / `BUILD = 0.9.0` 下通过。
+
+## 0.9.1 发送中图标二选一：云朵 + 箭头，或 DSH 原生暂停方块（新设置）
+
+用户反馈（m06047 / m06054）：点发送后，按钮图标先变 DSH 的圆角停止方块，然后才变成自定义的云朵 + 箭头。
+
+- **新设置 `sendIcon`**（设置 → 液态玻璃外观，开启 DSH 工作区液态玻璃效果时显示）：云朵 + 箭头（默认）——箭头直接渐变成云朵；圆角矩形（暂停）——保留 DSH 自己的图标（转圈 → 圆角停止方块），不显示云朵。
+- **方块为什么会露出来**：`createComposerGlassState` 通过 120ms 尾随合并把发送状态镜像到 `data-ap-sending`，宿主的转圈 / 停止方块可能先被绘制；`animateToSending` 又在动画宿主 svg（scale 1→0.3、rotate 0→90°、opacity 1→0，280ms），方块在云朵淡入时仍然可见；svg 自己的 .22s 透明度过渡也从方块开始淡出。
+- **修复（云朵模式）**：目标在 `button.JZLxKW_primary` 内的变动（svg 被换、`data-sending` 翻转）现在在 MutationObserver 里同步 `scan()`，赶在绘制之前设好旗标；`[data-ap-sending="true"] > svg` 去掉过渡（`opacity:0; transition:none`），宿主图标不再露出；云朵（`::after`）仍用 .22s 淡入，发送结束后箭头按基础过渡淡回。`animateToSending` 不再跑 anime 时间线，只清理残留的内联 svg 样式（完成时的绿色光晕不变）。
+- **圆角矩形模式**：`html[data-ap-sendicon="square"]` 覆盖 `> svg{opacity:1}` 与 `::after{opacity:0}`，并关闭自定义的发送光效（按钮 `animation:none`、`::before{opacity:0;animation:none}`），只保留 DSH 原生图标；完成光晕不变。
+- **构建**：`node --check lib/client.js` 与 `scripts/selfcheck.mjs` 在 `package.json` / `BUILD = 0.9.1` 下通过。
