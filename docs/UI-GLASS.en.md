@@ -17,7 +17,7 @@ All of it is appearance only — no click logic changes. One switch controls eve
 
 ## Button capsules: one piece of glass per button
 
-Hover a button and a capsule of the same size and radius appears (`createAccountCapsule`, `data-ap-acglass`); the host's own hover background is neutralised so the glass is the only highlight; pressing scales / ripples / springs back; leaving fades out. Covered buttons:
+Hover a button and a capsule of the same size and radius appears (`createAccountCapsule`, `data-ap-acglass`); the host's own hover background is neutralised so the glass is the only highlight; pressing scales / glints / springs back; leaving fades out. Covered buttons:
 
 - **Sidebar**: New session, collapse sidebar, account menu, view options, add workspace, search sessions, clear search
 - **Composer**: plus (commands), model, permission, voice (both states), send, more actions, show session panel, expand bottom panel
@@ -61,13 +61,13 @@ The left navigation rows of the settings dialog share one sliding glass capsule 
 
 The row of action buttons under every question and answer (copy / good answer / bad answer / view in context / branch in a new chat / usage / rewind to this message …) share one sliding glass capsule (`createActionCapsules`, added in 0.8.24): one per `.ZITbJG_actions` zone, same K520/C31 spring and same press feedback as menus and guide cards; buttons sit above the capsule (`z-index:1`) so icons and text are never covered. Split panes and multiple sessions keep their own bars, independently.
 
-## Press feedback: a gentle squeeze on the glass (0.8.100: specular glint + light-arc ripple)
+## Press feedback: a gentle squeeze on the glass (0.8.101: specular glint + spring rebound only)
 
-Every capsule (including the new ones from this evening) shares the same press effect (added 0.8.4, switched to a per-frame spring in 0.8.5):
+Every capsule shares the same press effect (added 0.8.4, switched to a per-frame spring in 0.8.5):
 
-1. **Press (0–80ms)**: the whole capsule compresses to `scale(0.955, 0.94)` and the rim highlight brightens (`brightness(1.5) saturate(1.18)`); the press point now shows only a 16 px pinpoint specular glint (no longer a 72 px white radial fog core).
-2. **Spread (80–480ms)**: a **thin transparent light-arc ripple** radiates from the press point — the radial mask keeps only a 95%→100% narrow annulus (fully transparent inside), and the conic lights only a short bright arc on either side of the wide capsule (around 92°) plus a fainter return arc (around 270°); every other angle is transparent. No `backdrop-filter` sits on the annulus (Chromium does not clip backdrop-filter by mask-image, which would veil the whole capsule). The ring is centred on the press point and fades out once its radius reaches the capsule diagonal.
-3. **Rebound (220–380ms)**: a per-frame spring (rAF, 1/240 substeps) returns it to 1:1 — press segment K 3200 / ζ 0.85, release K 1600 / ζ 0.42, ~1% overshoot; the `::before` rim highlight drifts up to 2px along the press direction and returns.
+1. **Press**: the whole capsule compresses to `scale(0.955, 0.94)` (`--ap-press-x` / `--ap-press-y`), and a 16 px pinpoint specular glint appears at the press point.
+2. **Rebound (release at 220ms)**: a per-frame spring (rAF, 1/240 substeps) returns it to 1:1 — press segment K 3200 / ζ 0.85, release K 1600 / ζ 0.42, ~1% overshoot. The glint's opacity is written per frame from the same spring value p (no CSS transition, so nothing lingers at rest).
+3. **0.8.101 cleanup**: removed the `.ap-capRing` light-arc ripple and its WAAPI animation — it read as a white line sweeping across the right-hand glass; the press no longer toggles `ap-capDown`, changes the `::before` rim filter / offset, or forces an `offsetWidth` read (synchronous layout). A click performs no extra style recalc, so dragging and clicking a moving capsule stays fluid.
 
 Skipped under `prefers-reduced-motion: reduce`.
 

@@ -50,7 +50,7 @@
 
 **液态玻璃材质**（0.8.2 新增）：选中胶囊从磨砂玻璃改成更接近 Apple Liquid Glass 的「清透玻璃」：底色压到很低 alpha 的白色渐变（暗色 0.10 → 0.035 → 0.065，亮色 0.46 → 0.16 → 0.30），`backdrop-filter` 的 blur 由 8px 降到 2.5px（saturate 165% / brightness 1.05），背后文字依旧透得出来。1px 玻璃边缘由 `::before` 的 conic-gradient 圆环画成（`mask-composite:exclude` 只留 1px 边；顶部最亮、底部最暗，夹着一点极弱的冷/暖色散，例如暗色 `rgba(200,228,255,.40)` 与 `rgba(255,240,224,.22)`），另加 `inset 0 0 3px 1px rgba(255,255,255,.10)` 的柔和内棱与上下两条 `inset` 1px 高光。0.8.3 去掉了 0.8.2 试过的斜向镜面高光带（`::after` 与 `--ap-sheen` 变量已删除）——实际看下来有点怪，所以现在只有清透底色、玻璃边环和内棱高光。移动中的拉长补上了横向压扁（squash & stretch：`scale(squash, 1+stretch)`，`squash = 1 − min(.12, stretch × .45)`），弹簧仍是 520 / 31 不变；`overflow:hidden` 让高光带被胶囊圆角裁掉。
 
-**点击反馈**（0.8.4 新增，0.8.5 改为逐帧弹簧）：按在胶囊上（侧边栏 / 面板 / 设置导航 / 大纲卡片 / 菜单胶囊都适用）时，胶囊先轻轻压下去：按下时整体缩到 scale(0.955, 0.94)（`--ap-press-x` / `--ap-press-y`），按下点出现一团很淡的径向高光核，玻璃边缘高光同时变亮（`brightness(1.5) saturate(1.18)`）；同时从按下点扩散一圈透明的玻璃涟漪（径向遮罩只留环带 + conic 冷/暖色散 + backdrop blur，半径扩到胶囊对角线、alpha 0.35→0）。0.8.5 起回弹不再用 WAAPI 关键帧，而是和位置同一套逐帧弹簧（rAF，子步 1/240）：按下段 K 3200 / ζ 0.85，松开段 K 1600 / ζ 0.42，回弹过冲约 1%（实测 x 1.0077 / y 1.0103）后归位 1:1，同时 `::before` 边缘高光沿按下方向偏移最多 2px 后归位；高光核的 opacity 也由同一个弹簧量逐帧写入（不再靠 CSS transition），归位后不残留。大纲滚动区左右各留了 4px（`margin: 0 -4px; padding: 0 4px`），胶囊过冲放大时不会被卡片裁掉。实现：`makeCapsulePress(capsule)` 监听 pointerdown（只做视觉，不拦截宿主的点击），`prefers-reduced-motion: reduce` 时跳过。
+**点击反馈**（0.8.4 新增，0.8.5 改为逐帧弹簧，0.8.101 精简）：按在胶囊上（侧边栏 / 面板 / 设置导航 / 大纲卡片 / 菜单胶囊都适用）时，胶囊缩到 scale(0.955, 0.94)（`--ap-press-x` / `--ap-press-y`），按下点出现一枚 16px 的针尖大小镜面微光点。回弹仍是和位置同一套逐帧弹簧（rAF，子步 1/240）：按下段 K 3200 / ζ 0.85，松开段 K 1600 / ζ 0.42（pointerdown 后 220ms 释放），过冲约 1% 后归位 1:1；微光点的 opacity 由同一个弹簧量逐帧写入（不用 CSS transition），归位后不残留。0.8.101 去掉了 `.ap-capRing` 光弧涟漪及其 WAAPI 动画（在右侧玻璃上读成一道扫过的白线）；按下也不再切换 `ap-capDown`、不改 `::before` 的边缘滤镜 / 位移，也不强制读取 `offsetWidth` 触发同步布局——点击时不增加样式重算，滑动中的胶囊点击更跟手。大纲滚动区左右仍各留 4px（`margin: 0 -4px; padding: 0 4px`），胶囊过冲放大时不会被卡片裁掉。实现：`makeCapsulePress(capsule)` 监听 pointerdown（只做视觉，不拦截宿主的点击），`prefers-reduced-motion: reduce` 时跳过。
 
 **设置项按选择显示**：出现动画选「位移淡入」只显示位移动画时长，选「原地渐隐」只显示渐隐动画时长；胶囊出现方式选「悬停展开」才显示移开后恢复延迟；大纲消失方式选「离开后自动消失」才显示离开后消失延迟。
 
@@ -496,3 +496,12 @@
 - **环心对齐**：`startRing` 现在写 `ring.style.left = rx - d/2`、`top = ry - d/2`（原为 `rx` / `ry`）。胶囊是 `overflow:hidden`，旧的左上角定位让环带落在胶囊之外、根本扫不到玻璃；现在环心就在按下点（实测 ring rect 中心 (140,454) == pointer），环带会扫过胶囊。
 - **节奏**：按下压缩（K3200 ζ.85，scale .955/.94）、220ms 释放回弹（K1600 ζ.42，~1% 过冲）与 `::before` 边缘高光偏移 2px 的参数全部不变；只把环动画从 300ms 放到 400ms（80→480ms），关键帧 opacity 0 → .62 → .36 → 0，scale .06 → .38 → .72 → 1，长时间保持「透明环带 + 弧光」而非宽白带。
 - 验证（CDP/ego 浏览器，DSH Web 60992，本地 symlink 直接加载新代码）：`.ap-capCore` 16×16；`.ap-capRing` 的 computed `backdrop-filter` 为 `none`，`mask-image` 为 95/97/99/100 窄环，conic 为 92° 亮弧 + 270° 返光弧。对侧栏胶囊派发 pointerover → pointerdown，把胶囊停在 rest、ring 暂停在 `currentTime=90`，只切换 `ring.style.visibility`：胶囊里只有左右两条边缘带变化——左 rel x5–10（max 37）、右 rel x246–252（max 74），426 px（>4: 367；>30: 203）/ 8256，中间 rel x11–245 无 >4 像素；再恢复可见的重复帧与第一帧一致（最大通道差 3、0 px >4）→ 无整颗起雾、无 backdrop-filter 泄漏。`node --check` 与 selfcheck 全部通过。
+
+## 0.8.101 胶囊点击反馈：去掉光弧涟漪，点击更轻
+
+用户反馈：点右侧玻璃时有一道白线扫过，而且点击滑动中的胶囊要顺滑。
+
+- **去掉涟漪**：删除 `.ap-capRing`（span、遮罩 + 两套 conic 渐变、WAAPI 关键帧）。按下只保留胶囊压缩（`--ap-press-x/y` scale .955/.94）、按下点的 16px 微光点，以及 220ms 释放的弹簧回弹（K3200 ζ.85 / K1600 ζ.42，约 1% 过冲）——即 0.8.4/0.8.5 的核心与弹簧，不再有白线。
+- **pointerdown 更轻**：去掉 `ap-capDown` 类切换、它对 `::before` 的滤镜提亮 / 2px 偏移与过渡，以及每次按下强制读取 `void capsule.offsetWidth` 触发的同步布局。每帧只有弹簧 rAF 写入 `--ap-press-x/y`，滑动中点击不再有额外的样式重算或 DOM 插入。
+- **文档**：README、两种语言的 UI-GLASS 以及 DETAIL 的点击反馈描述已同步；此条记录同时写入两份 DETAIL。
+- **验证**：本地 DSH Web 51898（插件 symlink，重新加载）上，两颗侧栏胶囊的 `.ap-capRing` 数量为 0 而 `.ap-capCore` 仍在；对 row 派发 pointerdown 后 50ms `--ap-press-x/y` 为 .964/.953、150ms 为 .955/.940，微光点 opacity 从 0 升起再回到 0（500ms 时过冲 1.0003）；`ap-capDown` 始终为 false、`::before` transform 为 none、没有创建 ring 元素。`node --check lib/client.js` 与 selfcheck（0.8.101）全部通过。

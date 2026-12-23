@@ -71,7 +71,7 @@ Starting from the scroll widgets, the liquid glass spread over the whole DSH int
 | Where | Effect | Image |
 | --- | --- | --- |
 | Sidebar / conversation / composer | Three independently tuneable canvases (hue / saturation / lightness / blend strength), following DSH's native dark and light base colours by default, with an adjustable soft texture | [dark](docs/settings-glass-dark.png) · [light](docs/settings-glass-light.png) |
-| Buttons (sidebar / composer / title bar / more session views) | Same-size glass capsule on hover; press compress + specular glint + thin light-arc ripple + spring rebound; fades on leave | see above (hovered "Select model") |
+| Buttons (sidebar / composer / title bar / more session views) | Same-size glass capsule on hover; press compress + specular glint + spring rebound; fades on leave | see above (hovered "Select model") |
 | Start-page guide cards | One sliding capsule per grid, never covering icons or text; independent per split pane | [image](docs/ui-glass-guide.png) |
 | Settings dialog navigation | Sliding nav capsule: follows on hover, springs back when you leave | [image](docs/ui-glass-settings.png) |
 | Popup menus / popovers | Menu options, rewind popover options, feedback category chips all get capsules | [image](docs/ui-glass-popover.png) |
