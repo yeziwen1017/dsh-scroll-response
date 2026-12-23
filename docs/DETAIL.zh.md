@@ -485,3 +485,14 @@
 - **胶囊玻璃感**：在较低透明度下仍保留至少 6px 模糊（`max(6px, 24px * t)`），并提高径向高光与亮度，避免「透明到看不见」。
 - **浅色主题**：画布底色跟随 DSH 原生白色，玻璃亮度/阴影单独调校，白底上仍能看清轮廓；输入框蓝色焦点环由 `focusRing` 独立开关控制。
 - **代码审查修复**：大纲浮层 `Esc` 关闭后焦点回到三横线按钮；胶囊按压的 DOM 监听在 dispose 时解绑；会话切换与引脚恢复的回调带 sessionKey 校验；Star 按钮 fetch 加超时；弹簧参数收敛为共享常量 `SPRING_K=520 / SPRING_C=31 / SPRING_SUB=1/240`；预加载队列上限 20 条 FIFO 淘汰；移除 CSS `@layer` 包裹（分层样式优先级低于宿主的未分层样式，曾导致输入框蓝环与开关失效），改由 `html[data-ap-uiskin]` 选择器特异性保证隔离。
+
+
+## 0.8.100 胶囊按压反馈：白雾核 → 微光点 + 细光弧涟漪
+
+用户反馈：鼠标按在玻璃胶囊上的效果是一团白灰色的雾，有点生硬。旧实现是 72px 径向白色高光核（峰值 alpha .34）＋ 从按下点扩散的宽白环（遮罩 68%→100% 的环带，conic 白/冷色 alpha .40 铺满整圈，并带 backdrop-filter），在玻璃上读起来像一整块灰白雾盖住胶囊。
+
+- **微光点**：`.ap-capCore` 从 72px 缩到 16px（margin -8px），渐变峰值改为 .62、很快衰减到 0，只做针尖处的镜面反光；浅色主题单独一套（峰值 .90 / .40）。不透明度仍由按压弹簧逐帧写入，无 CSS transition 残留。
+- **细光弧涟漪**：`.ap-capRing` 使用更窄的径向遮罩 `transparent 95%, #000 97%, #000 99%, transparent 100%`，内部完全透明。环带**不加 `backdrop-filter`**：Chromium 的 mask-image 不裁 backdrop-filter，这圈细环带仍会让整颗胶囊起雾（`currentTime=90` 时切换环的 visibility 做隔离，胶囊区域 40% 的像素变了、带符号均值 +4.6）。去掉 backdrop-filter 后只剩细光弧。conic 更只点亮胶囊左右两侧的一段亮弧（92° 附近，55→140deg）与一段更淡的返光弧（270° 附近，235→310deg），其余角度完全透明；浅色主题换成白色亮弧 + 淡蓝灰返光弧。
+- **环心对齐**：`startRing` 现在写 `ring.style.left = rx - d/2`、`top = ry - d/2`（原为 `rx` / `ry`）。胶囊是 `overflow:hidden`，旧的左上角定位让环带落在胶囊之外、根本扫不到玻璃；现在环心就在按下点（实测 ring rect 中心 (140,454) == pointer），环带会扫过胶囊。
+- **节奏**：按下压缩（K3200 ζ.85，scale .955/.94）、220ms 释放回弹（K1600 ζ.42，~1% 过冲）与 `::before` 边缘高光偏移 2px 的参数全部不变；只把环动画从 300ms 放到 400ms（80→480ms），关键帧 opacity 0 → .62 → .36 → 0，scale .06 → .38 → .72 → 1，长时间保持「透明环带 + 弧光」而非宽白带。
+- 验证（CDP/ego 浏览器，DSH Web 60992，本地 symlink 直接加载新代码）：`.ap-capCore` 16×16；`.ap-capRing` 的 computed `backdrop-filter` 为 `none`，`mask-image` 为 95/97/99/100 窄环，conic 为 92° 亮弧 + 270° 返光弧。对侧栏胶囊派发 pointerover → pointerdown，把胶囊停在 rest、ring 暂停在 `currentTime=90`，只切换 `ring.style.visibility`：胶囊里只有左右两条边缘带变化——左 rel x5–10（max 37）、右 rel x246–252（max 74），426 px（>4: 367；>30: 203）/ 8256，中间 rel x11–245 无 >4 像素；再恢复可见的重复帧与第一帧一致（最大通道差 3、0 px >4）→ 无整颗起雾、无 backdrop-filter 泄漏。`node --check` 与 selfcheck 全部通过。
