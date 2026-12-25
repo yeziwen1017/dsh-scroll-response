@@ -573,3 +573,61 @@
 - **结束回开头**（pin）：`quinticEase(t) = 6t⁵ - 15t⁴ + 10t³`，时长 `clamp(260, 560, 240 + dist×0.08)` ms，目标 `pinTargetFor`（答案开头 / 本轮问题）；失败回合落到自然底部；落点后 `STREAM_PIN_GUARD_MS = 650` 的向下反弹守卫。
 - **0.9.8 修复**：running 时 DSH 在 flow 上带 `data-chat-motion="reveal"`（不是 UI 折叠），旧 `isFoldMotionActive` 只看属性存在与否，把每个流式回合都误判为折叠运动，导致视觉缓冲从不启动（真实采样 `fty = 0`）。现在只有非空的 `data-chat-motion`（collapse/reveal）才当折叠运动。
 - **验证**：`scripts/selfcheck.mjs` 48 项通过（静态 38 + 行为 10）；0.9.8 真实短答流式 `tyNZ=176 / 2303`、`maxTy=28px`；流式中「收起侧边栏」后 80/80 帧 `ty=0` 且 `top==max`；429 失败回合停在自然底部（`top=max=14013`）；0.9.7 真实长答结束 `top=194`，答案行距顶 8px。
+
+## 0.9.9 结构行插入不再叠缓冲（修复「先有过渡动画、随后又从下到上滑一次」）
+
+用户反馈（m13699）：发问题后问题行出现有过渡动画是正常的，但模型的分析/过程行出现在下方时画面第二次从下到上滑动、抖动；原生 DSH 在此处只做一次自然的跳变。
+
+- **根因**：`createStreamEngine` 把结构插入（流式里新出现的 `[data-chat-flow-kind]` 行、`[data-chat-running]` 运行状态条）触发的 DSH 原生 `scrollTop` 跳变也当正文增量做了 `translateY` 视觉缓冲，原生跳完之后插件又叠一段约 270ms 的滑行。真实采样（51066）：runningEl 后方 scroll +45 时 transform 28；context/user 后 +41 时 8；assistant-step 后 +41 时 8——三次都是结构插入。
+- **修复**：`createStreamEngine` 新增 `STREAM_STRUCT_QUIET_MS = 280`、`isStructuralNode()`、`structuralUntil` 与该 scroller 自己的 `MutationObserver`（`attach` 时 observe、`detach` 时 disconnect）。观测到结构节点插入/移除后 280ms 内 `followEligible()` 返回 false，不产生新缓冲；窗口之后的正文增量照常缓冲。不动 `onTurnEnd` 的 `quinticEase` 回开头、qianwen、侧边栏/折叠让位、失败落底逻辑。
+- **验证**：`scripts/selfcheck.mjs` 全部通过（新增行为测试 2b：结构插入后 transform 为 0，窗口后正文增量仍 >0.5，写入数不变）；真实流式（极光 400 字）1108 帧，结构 scroll（909/1703/4051ms）transform 全为 0，正文增长 scroll（4357ms 起）transform 8px，`maxTrans=8`，无反向 scroll。详见 [TEST-REPORT-0.9.9.md](TEST-REPORT-0.9.9.md)。
+
+
+## 0.9.10 结构行插入改为短暂 boost 缓冲（不再生硬跳变）
+
+用户反馈（m14036）：0.9.9 之后不再二次滑行，但分析/过程行出现在下方时问题行直接闪到上方，过于生硬；希望像原生 DSH 一样有过渡，并给新出现的行留出空间。
+
+- **根因**：0.9.9 的 `STREAM_STRUCT_QUIET_MS = 280` 静默窗让 `followEligible()` 在结构插入期间返回 false，DSH 原生的 `scrollTop` 跳变（+45 / +41 / +84 px）完全没有被缓冲。
+- **修复**：去掉静默窗，新增 `STREAM_STRUCT_BOOST_MS = 320` 与 `structuralBoostUntil`；`[data-chat-flow-kind]` / `[data-chat-running]` 增删后开 320ms boost 窗。`structuralCap() = Math.min(360, Math.round(bound.clientHeight * 0.5))`；窗内 `maxLag()` 返回 `Math.max(baseCap, structuralCap())`；`consume()` 在窗内允许 delta 上限 `Math.max(clientHeight * 0.35, structuralCap())`，窗外仍为 `clientHeight * 0.35`。依旧不写 `scrollTop`、不加 padding、不改布局、不装 trap。
+- **验证**：selfcheck 全部通过（新增行为测试：结构插入跳变被 boost 上限平滑吸收；衰减后正文增量仍按普通上限缓冲；大幅结构跳变落在 boost 上限内；窗口外大跳变交还原生）。51066 真实流式 554 帧：+45 → ty 45、+41 → ty 41、+84 → ty 84、正文 +25 → ty 8、回合结束 ty=0，无插件 scrollTop 写入。见 [TEST-REPORT-0.9.10.md](TEST-REPORT-0.9.10.md)。
+
+## 0.9.11 键盘选择时弹窗玻璃胶囊跟随（`/`、`@`、加号按钮）
+
+用户反馈（m14496）：加号按钮与输入框输入 `@` / `/` 弹出的列表里，上下方向键切换条目时液态玻璃胶囊不跟随，看不出当前选中的是哪一项；DSH 默认支持键盘选择，插件只是要把高亮底色换成玻璃胶囊。
+
+- **修复**（`createMenuCapsules`）：每个菜单 zone 增加局部 `MutationObserver`（subtree attributes：`aria-selected` / `aria-current` / `data-active` / `aria-activedescendant` / `class`）→ `schedule()`；`zoneObservers` 在 `drop()` 与 `dispose()` 中断开。新增 `markedItem(z)`：优先取 id 等于菜单 `aria-activedescendant` 的条目，其次 `aria-selected="true"` / `aria-current="true"`，最后类名含 `optionActive` / `_active`。`scan()` 比较 `markedItem(z)` 与 `z.marked`，变化时取消 glider、清 gap 计时器、把该 zone 设为 active（上一 zone 胶囊淡出）并调用 `z.cap.moveTo(marked)`；指针路径继续更新 `z.marked`。
+- **验证**（页面 65516）：`/` 列表 ArrowDown ×5 使条目 0→5，胶囊 translate 30→64→98→132→199→233，矩形与激活条目一致；ArrowUp 回到 4（199）。`@` 列表 ArrowDown 0→1→2（30→64→98）；鼠标移入 index 4 时激活项与胶囊一起到 166。Escape 后 listbox 与胶囊数量均为 0。selfcheck 全过。见 [TEST-REPORT-0.9.11.md](TEST-REPORT-0.9.11.md)。
+
+## 0.9.12 弹窗玻璃胶囊默认隐藏，指针或键盘交互后才显示
+
+用户反馈（m14682）：加号按钮、`@`、`/` 弹窗出现时，会看到一个玻璃胶囊从下往上滑到第一条；弹窗刚出现时不应该显示胶囊，应该在鼠标开始选择或按键盘之后才出现。0.9.11 在 listbox 打开的瞬间就按 DSH 的 `aria-activedescendant` 显示胶囊，而 DSH 弹窗自身有约 240ms 的入场滑动（listbox 的 y 从 457 一点点到 118），胶囊绝对定位在菜单内部被一起带上去，看起来就像胶囊自己从下往上滑。
+
+- **修复**（`createMenuCapsules`）：每个菜单 zone 增加 `armed: false` 状态。`scan()` 创建分支不再通过 `pointerItem(z)` 自动显示（该辅助函数删除）；键盘跟随循环先判断 `if (!z.armed) continue;`，并允许 `marked === z.marked` 但 `z.cap.shown()` 为 false 时重新显示。`point()` 只在指针真正落到菜单条目上时设 `z.armed = true`；document 捕获阶段新增 `keydown` 监听（`onKeyDown`），在 enabled 且存在菜单 zone 时把已连接菜单的 zone 置为 armed 并 `schedule(0)`，`dispose()` 中移除。
+- **验证**（页面 65516）：点加号打开 `/` 列表后 `aria-activedescendant=...-command-0` 但胶囊 `opacity: 0`；ArrowDown 后在条目 1 显示（`translate 0px 64px`，矩形与条目一致），再按 ArrowDown 到条目 2（`0px 98px`）。重开菜单：真实指针移到 index 3 时胶囊显示（`0px 132px`），指针移出后隐藏（`opacity: 0`），随后 ArrowDown 在 index 4 重新显示（`0px 199px`）。`@` 菜单打开 `opacity: 0`，ArrowDown 后在条目 1 显示（`0px 64px`）；输入 `/` 菜单打开同样 `opacity: 0`；Escape 后 listbox 与胶囊均为 0。selfcheck 新增 0.9.12 断言，全部通过。见 [TEST-REPORT-0.9.12.md](TEST-REPORT-0.9.12.md)。
+
+## 0.9.13 只有列表导航键才会激活弹窗胶囊
+
+0.9.12 之后用户反馈：发送输入对话 / 继续输入过滤文字时胶囊还是会弹。0.9.12 是任意 keydown 都把菜单置为 armed，所以 `@` 后打过滤字母（`@a`、`/c`）就会把胶囊显示出来。
+
+- **修复**（`createMenuCapsules` 的 `onKeyDown`）：只有真正导航列表的按键才 arm 打开的 zone —— `NAV_KEYS = { ArrowDown, ArrowUp, Home, End, PageUp, PageDown }`。字母等文字输入、Enter、Escape、Tab 都不显示胶囊；鼠标悬停仍由 `point()` 置 armed。
+- **验证**（页面 65516）：输入 `@` 打开列表时 `opacity: 0`；接着按 `a` 过滤（选中项变为 `...-reference-0`）胶囊仍 `opacity: 0`；再按 ArrowDown 后胶囊出现（`opacity: 1`、`translate 0px 203px`，矩形与激活条目一致 [425,291,698,34]）。鼠标悬停到其它条目仍正常显示并跟随；Escape 后 listbox 与胶囊为 0。输入 `/` 打开列表 `opacity: 0`，按 `c` 过滤后仍 `opacity: 0`。selfcheck 新增 0.9.13 的 NAV_KEYS 断言，全部通过。见 [TEST-REPORT-0.9.13.md](TEST-REPORT-0.9.13.md)。
+
+## 0.9.14 弹窗打开时从第一帧起隐藏原生高亮
+
+用户反馈 0.9.13 之后「弹窗打开出现了闪烁」。逐帧采样：弹窗第一帧 DSH 会给选中项画自己的高亮（`background-color: rgba(255,255,255,0.08)`），此时 `createMenuCapsules` 尚未扫描到菜单、条目还没有 `data-ap-menuitem`、胶囊也不存在；下一帧 zone 建好把原生背景设为透明，而胶囊默认 `opacity: 0` —— 于是首项「白一下」再变暗 = 闪烁。
+
+- **修复**：在 `html[data-ap-uiskin]` 作用域加 CSS 规则，对 `[role="listbox"]` / `[role="menu"]` 里的 option / menuitem(radio/checkbox) / button / a[href] 的 `:hover`、`:focus-visible`、`[aria-selected="true"]`、`[aria-current="true"]`、`*_active`、`optionActive` 背景从第一帧起就 `background-color: transparent !important`。胶囊本身的显示逻辑（0.9.12/0.9.13 的 armed 门控）不变。
+- **验证**（页面 54049，0.9.14 重载后）：在输入框输入 `/` 打开列表，首个采样帧条目背景已是 `rgba(0, 0, 0, 0)`（修复前 0.9.13 为 `rgba(255,255,255,0.08)` 一帧）；点加号打开列表同样无高亮闪帧（`nomenu -> rgba(0, 0, 0, 0)|nocap -> rgba(0, 0, 0, 0)|cap`）；ArrowDown 后胶囊仍正常显示（`opacity: 1`、`translate 0px 64px`）。selfcheck 全部通过（新增 0.9.14 断言）。见 [TEST-REPORT-0.9.14.md](TEST-REPORT-0.9.14.md)。
+## 0.9.15 默认就显示在宿主选中的第一个条目（与 DSH 默认一致）
+
+用户（m15052）：DSH 默认就是选中第一个条目，如果是的话也给改成和默认一样——默认胶囊出现在第一个位置。
+
+- **修复**（`createMenuCapsules`）：去掉 0.9.12 的 armed 门控（`armed: false` → `reshow: false`，删除 `if (!z.armed) continue;`，`point()` 不再置 armed）。zone 创建后的同一轮扫描按宿主 `aria-activedescendant` / `aria-selected` 找到当前选中项（打开时即第一条）并让胶囊落在那里；首次落位改走 `appearAt`，且 `appearAt` 改为在 `transition: none` 时就把 `opacity` 设为 1 再 flush，取消 ~150ms 淡入，弹窗打开那一帧胶囊即完整显示。指针移出淡出后，仅列表导航键（`NAV_KEYS`，`onKeyDown` 置 `z.reshow = true`）能让胶囊重新出现，无关 DOM 变更触发的 scan 不会。保留 0.9.14 的 CSS（第一帧起隐藏原生条目高亮）。
+- **验证**（页面 54049，0.9.15 重载后逐帧采样）：输入 `/`：t=221 listbox 出现（首项背景透明、ad=command-0），t=241 胶囊 `opacity: 1`、`translate 0px 30px`；ArrowDown → `0px 64px`；悬停第 3 项 → `0px 98px`；指针移出后 `opacity: 0`，强制 body DOM 变更后仍 `opacity: 0`，再按 ArrowDown → `opacity: 1`、`0px 132px`；`@` 在宿主给出 ad 后胶囊出现在 `0px 30px`；加号弹窗 t=185 胶囊 `opacity: 1`、`0px 30px`；Escape 后 listbox 与胶囊均为 0。selfcheck 全部通过（新增 0.9.15 断言）。见 [TEST-REPORT-0.9.15.md](TEST-REPORT-0.9.15.md)。
+
+## 0.9.16 减少 body 变更时的全文档扫描（性能）
+
+用户反馈 DSH 越用越卡：切换会话要等、鼠标滚动也感觉卡。上一轮 A/B 实测（插件开/关）：切换会话 129–179ms vs 126–174ms、滚轮帧均 9.0 vs 8.4ms、空闲 rAF 0 次；主要开销是重会话（约 7500 元素）的整页重建与「加载更早」。静态审查发现 body 每个 childList 批次上仍有两次多余扫描：
+
+- **修复**：大纲的 `railMaskObserver` 不再直接以 `markRailNavs` 作回调——新增 `scheduleMarkRailNavs()`（80ms `setTimeout` 合并）、`cancelMarkRailNavs()`（关闭大纲时清 timer）；`createMenuCapsules` 的 observer 只在菜单开着（`zones.size > 0`）或该批次确实新增了菜单/listbox 子树（`hasMenuAdditions(records)` 检查 addedNodes 的 `matches(MENUS)` / `querySelector(MENUS)`）时才 `schedule()`；没有 DOM 插入的隐藏菜单仍由 `point()`（pointerover/move）或后续扫描发现。
+- **验证**（页面 65394，0.9.16 重载后）：加号弹窗 listbox 于 t=53ms 出现（选中 `...-command-0`），胶囊 t=97ms 出现（`opacity: 1`、`translate: 0px 30px`），ArrowDown 后 `0px 64px`；Escape 后 listbox 与胶囊均为 0。切换会话渲染 29 / 238 个 flow 行，约 704ms / 800ms（含数据加载）。selfcheck 全过。见 [TEST-REPORT-0.9.16.md](TEST-REPORT-0.9.16.md)。

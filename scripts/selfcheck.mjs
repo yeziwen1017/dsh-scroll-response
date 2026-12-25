@@ -92,6 +92,45 @@ check("dispose calls clearDiagGlobals()", /safe\(\(\) => clearDiagGlobals\(\)\);
 // 8. L3: segmented control exposes radio semantics
 check("Seg uses role radiogroup/radio + aria-checked", /role: "radiogroup"/.test(src) && /role: "radio"/.test(src) && /"aria-checked": option\.value === value \? "true" : "false"/.test(src));
 
+// 8b. menu/listbox glass capsule follows DSH keyboard selection (aria-activedescendant,
+// aria-selected, aria-current, optionActive/_active class), not just pointer hover.
+check("menu capsule keyboard selection sync (0.9.11)",
+  /function markedItem\(z\)/.test(src) &&
+  /"aria-selected", "aria-current", "data-active", "aria-activedescendant", "class"/.test(src) &&
+  /z\.marked = marked/.test(src) &&
+  /z\.mo\.observe\(menu, \{ attributes: true, subtree: true/.test(src) &&
+  /z\.mo\.disconnect\(\)/.test(src));
+
+// 8c. 0.9.15: the glass capsule sits on the host-selected item (the first item)
+// the moment a menu opens, exactly like stock DSH, and the 0.9.14 CSS hides
+// the stock highlight from the first frame so there is no flash. A capsule
+// faded out by the pointer only comes back on a list-navigation key (reshow).
+check("menu capsule on the host-selected first item from open (0.9.15)",
+  /marked: null, reshow: false, cap: makeZoneCapsule/.test(src) &&
+  !/armed: false/.test(src) &&
+  !/if \(!z\.armed\) continue;/.test(src) &&
+  /if \(marked === z\.marked\) \{\s*\n\s*if \(z\.cap\.shown\(\)\) continue;\s*\n\s*if \(!z\.reshow\) continue;/.test(src) &&
+  /const firstShow = z\.marked === null;/.test(src) &&
+  /if \(firstShow\) z\.cap\.appearAt\(marked\); else z\.cap\.moveTo\(marked\);/.test(src) &&
+  /z\.reshow = false;/.test(src) &&
+  /for \(const z of zones\.values\(\)\) \{ if \(z\.menu\.isConnected\) z\.reshow = true; \}/.test(src) &&
+  /document\.addEventListener\("keydown", onKeyDown, true\)/.test(src) &&
+  /document\.removeEventListener\("keydown", onKeyDown, true\)/.test(src) &&
+  !/pointerItem\(/.test(src));
+
+// 8d. 0.9.13: typing to filter the list ('@a', '/cmd') must not arm the capsule.
+// Only list-navigation keys do; Enter / Escape / Tab / text keys never pop it.
+// 8e. 0.9.14: with the capsule hidden at open, DSH's native active-item
+// background showed for one frame before the zone tagged the items. It must
+// be hidden by CSS from the first frame, for every menu/listbox option.
+check("menu stock highlight hidden from the first frame (0.9.14)",
+  /html\[data-ap-uiskin\] :is\(\[role="listbox"\],\[role="menu"\]\) :is\(\[role="option"\],\[role="menuitem"\],\[role="menuitemradio"\],\[role="menuitemcheckbox"\],button,a\[href\]\):is\(:hover,:focus-visible,\[aria-selected="true"\],\[aria-current="true"\],\[class\*="_active"\],\[class\*="optionActive"\]\)\{\s*\n\s*background-color:transparent!important;/.test(src));
+
+check("menu capsule arms on navigation keys only (0.9.13)",
+  /const NAV_KEYS = \{ ArrowDown: 1, ArrowUp: 1, Home: 1, End: 1, PageUp: 1, PageDown: 1 \};/.test(src) &&
+  /if \(!e \|\| !NAV_KEYS\[e\.key\]\) return;/.test(src) &&
+  /const onKeyDown = \(e\) => \{/.test(src));
+
 // 9. createController state variables must all be declared.
 const ctrlMarker = "function createController(cfg) {";
 const ctrlEndMarker = "// ── turn-rail heading outline";
@@ -148,6 +187,7 @@ function runStreamEngineBehavioralTests() {
     abort() { this.signal.aborted = true; for (const l of this.signal.listeners) l(); }
   }
   const roInstances = [];
+  const moInstances = [];
   class FakeResizeObserver {
     constructor(cb) { this.cb = cb; this.targets = []; roInstances.push(this); }
     observe(t) { this.targets.push(t); }
@@ -229,7 +269,7 @@ function runStreamEngineBehavioralTests() {
     getComputedStyle: () => ({ paddingBottom: "16px" }),
     AbortController: FakeAbortController,
     ResizeObserver: FakeResizeObserver,
-    MutationObserver: class { observe() {} disconnect() {} },
+    MutationObserver: (() => { class FakeMO { constructor(cb) { this.cb = cb; moInstances.push(this); } observe() {} disconnect() { this.cb = null; } } return FakeMO; })(),
     console, Math, JSON, Number, Set, Map, Array, Object, String, Boolean, Promise, Error, isNaN, parseInt, parseFloat, Number
   };
   sandbox.globalThis = sandbox;
@@ -323,6 +363,50 @@ function runStreamEngineBehavioralTests() {
   push("pin smooth follow leaves scrollTop to DSH and cushions visually with fixed running bar",
     sObj.writes === wFollow0 && sawCushion && maxAbsTy <= 30 && maxPairErr < 0.2,
     "extraWrites=" + (sObj.writes - wFollow0) + " sawCushion=" + sawCushion + " maxTy=" + maxAbsTy.toFixed(1) + " pairErr=" + maxPairErr.toFixed(3));
+
+  // 2b. A structural insertion's DSH tail jump is absorbed by the cushion (the
+  //     boosted ceiling lets the whole delta glide), then it settles back to 0 and
+  //     text growth keeps cushioning within the normal safe band.
+  const wStruct0 = sObj.writes;
+  const structNode = { nodeType: 1, matches: (sel) => String(sel).indexOf("data-chat-flow-kind") >= 0, querySelector: () => null };
+  for (const mo of moInstances) if (typeof mo.cb === "function") mo.cb([{ type: "childList", addedNodes: [structNode], removedNodes: [] }]);
+  sObj.scrollHeight += 45; aRow._height += 45;
+  sObj.externalScrollTo(sObj.scrollHeight - sObj.clientHeight);
+  step(14);
+  const structTy = flowTy();
+  push("structural insert jump is cushioned smoothly (boosted ceiling), not snapped",
+    structTy > 1 && structTy <= 320 && sObj.writes === wStruct0,
+    "structTy=" + structTy.toFixed(1) + " writes=" + (sObj.writes - wStruct0));
+  step(700); // boost window + decay finished
+  const structSettled = flowTy();
+  sObj.scrollHeight += 22; aRow._height += 22;
+  sObj.externalScrollTo(sObj.scrollHeight - sObj.clientHeight);
+  step(14);
+  const textTy = flowTy();
+  push("after structural glide settles, text growth cushions within the normal band",
+    structSettled === 0 && textTy > 0.5 && textTy <= 30 && sObj.writes === wStruct0,
+    "settled=" + structSettled + " textTy=" + textTy.toFixed(1) + " writes=" + (sObj.writes - wStruct0));
+
+  // 2c. A bigger structural jump (new answer row after thinking) is cushioned
+  //     within the boosted ceiling too; a plain large jump outside the window is left to DSH.
+  step(900);
+  const wBig0 = sObj.writes;
+  for (const mo of moInstances) if (typeof mo.cb === "function") mo.cb([{ type: "childList", addedNodes: [structNode], removedNodes: [] }]);
+  sObj.scrollHeight += 280; aRow._height += 280;
+  sObj.externalScrollTo(sObj.scrollHeight - sObj.clientHeight);
+  step(14);
+  const bigTy = flowTy();
+  push("big structural jump is cushioned within the boosted ceiling",
+    bigTy > 1 && bigTy <= 360 && sObj.writes === wBig0,
+    "bigTy=" + bigTy.toFixed(1) + " writes=" + (sObj.writes - wBig0));
+  step(1200);
+  sObj.scrollHeight += 280; aRow._height += 280;
+  sObj.externalScrollTo(sObj.scrollHeight - sObj.clientHeight);
+  step(14);
+  const plainTy = flowTy();
+  push("plain large jump outside a structural window stays native (no cushion)",
+    plainTy === 0 && sObj.writes === wBig0,
+    "plainTy=" + plainTy + " writes=" + (sObj.writes - wBig0));
 
   // 3. Sidebar width change immediately drops cushion and keeps hands off during rewrap.
   sObj.clientWidth = 1217;

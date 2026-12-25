@@ -92,3 +92,13 @@
 | `maxLag baseCap` | min(28, max(10, clientHeight × 4%)) px | 视觉缓冲上限 |
 | `PIN_GAP` | 8 px | 回开头落点行顶距视口顶 |
 | `PIN_ANIM_MS` | 360 ms | 箭头/大纲用旧动画时长（与回开头缓动无关） |
+
+## 0.9.9 补丁：结构插入静默窗
+
+- `createStreamEngine` 的 scroller 级 `MutationObserver` 监听 `childList`（subtree），插入/移除 `[data-chat-flow-kind]` 或 `[data-chat-running]` 元素时置 `structuralUntil = now() + STREAM_STRUCT_QUIET_MS(280)`；`followEligible()` 在窗口内返回 false，所以 DSH 的原生结构跳变不会被叠上 `translateY` 缓冲（不出现第二次滑行）。窗口后正文增长照常缓冲。
+
+## 0.9.10 补丁：结构插入的短暂 boost 缓冲
+
+- 0.9.9 的静默窗让结构插入生硬；0.9.10 新增 `STREAM_STRUCT_BOOST_MS = 320` 与 `structuralBoostUntil`，`structuralCap() = Math.min(360, Math.round(bound.clientHeight * 0.5))`。
+- boost 窗内 `maxLag()` 取 `max(baseCap, structuralCap())`；`consume()` 的允许 delta 上限在窗内为 `max(clientHeight * 0.35, structuralCap())`，让 DSH 插入结构行（running 条、新的 flow 行）产生的那一次原生 scrollTop 跳变（实测 +45 / +41 / +84 px）也由 translateY 缓冲吸收并平滑衰减；超过上限的大跳变仍交还 DSH。
+- 仍然不写 scrollTop、不加 padding、不改布局、不装 trap；正文增量的 baseCap 不变（min(28, max(10, clientHeight * 4%))）。
