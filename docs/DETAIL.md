@@ -8,15 +8,17 @@ No more chasing the tail. When a turn finishes, the transcript glides back so th
 
 ## Three scroll modes
 
-- **Back to start**: if you were already at the bottom waiting, the finished answer glides back to its first paragraph.
-- **Fixed at start**: during streaming the answer's start is pinned to the top; the arrow appears only when content overflows. Click it to glide to the bottom, and if streaming is still running, control is handed back to DSH to keep following.
-- **Off**: the plugin leaves scrolling untouched, so the answer area follows DSH's own rules; the jump-to-bottom arrow, outline and other features keep working.
+- **Back to start**: if you were at the bottom and haven't scrolled away or interrupted via the outline/arrow, the finished answer glides back to the chosen start with a quintic ease (independent of the smooth-follow switch).
+- **Fixed at start**: during streaming the chosen start is pinned to the top; scrolling away or clicking the outline/arrow hands control back to DSH for the rest of the turn.
+- **DSH default**: the plugin leaves scrolling untouched, so the answer area follows DSH's own rules; the jump-to-bottom arrow, outline and other features keep working.
+
+(Since 0.9.7) While streaming, DSH keeps owning `scrollTop` and layout; the plugin only layers a `transform` visual cushion in Back-to-start mode (see the 0.9.7–0.9.8 section below). The old session-switch restore and `scrollTop` take-over implementations were deleted and delegated to DSH.
 
 The landing spot can be the answer start or the current question; long questions auto-adjust so the question's end and the answer's start are both visible. Failed turns (out of credits, interrupted, etc.) are left untouched.
 
 ## Switching away and back
 
-On return, the plugin remembers the reading position you left (whether after an answer landing, while streaming, or where you manually scrolled or jumped via the outline) and records it relative to an anchor row. If that history row is not mounted yet on return (DSH's virtualized paging), it hides the not-yet-ready content and automatically clicks DSH's "Load earlier" control until the anchor row is mounted, then lands back at the exact position — avoiding a wrong jump to the conversation tail. After returning, any wheel or touch gesture makes the plugin abandon that landing immediately and hand the session back to you; later switches will not pull it back again. In Off mode all scrolling is handed back to DSH.
+(Since 0.9.7) Session-switch position restore is entirely DSH's own: the plugin no longer records/restores positions, clicks "Load earlier" or intercepts the switch.
 
 ## A breathing arrow
 
@@ -534,3 +536,23 @@ User feedback (m06047 / m06054): pressing send showed the arrow, then DSH's roun
 - **Fix (cloud mode)**: mutations whose target is inside `button.JZLxKW_primary` (the svg swap or the `data-sending` flip) now call `scan()` synchronously from the MutationObserver, before the frame paints; the `[data-ap-sending="true"] > svg` rule drops the transition (`opacity:0; transition:none`) so the host icon never shows; the cloud (`::after`) still fades in over .22s and the arrow fades back on the base transition when sending ends. `animateToSending` no longer runs an anime timeline — it only clears leftover inline svg styles (the completion glow is unchanged).
 - **Square mode**: `html[data-ap-sendicon="square"]` overrides `> svg{opacity:1}` and `::after{opacity:0}`, and turns off the custom sending aura (`animation:none` on the button, `::before{opacity:0;animation:none}`) so only DSH's own icon shows; the completion glow is unchanged.
 - **Build**: `node --check lib/client.js` and `scripts/selfcheck.mjs` pass at `package.json` / `BUILD = 0.9.1`.
+
+## 0.9.3 Menu highlight: one capsule glides across menus; resting on a separator lets it fade
+
+User feedback (m09863 / m09877): the menu highlight felt less smooth when it crossed between menus, with a visible ghost ("残影") — asking whether they imagined it.
+
+- **Ghost across menus**: entering another menu (e.g. 移动到工作区 → its submenu) faded the old capsule out over 140ms while the new one faded in — two lit items at once, and the new item's capsule appeared in place instead of sliding in. `createMenuCapsules` now hands over to a fixed copy on `document.body` (`.ap-menuGlider`, `position:fixed`, `z-index:2147483000`): it is parked at the old capsule's rect with `transition:none`, committed with one reflow, then its `translate`/`width` glide to the new item's rect at the same 220ms `cubic-bezier(.4,.5,.2,.9)` as within one menu. The old capsule is hidden at once (`fade(true)`); on landing (250ms timer) the receiving zone's `appearAt()` takes the exact rect with `opacity:1`, no fade-in. The pointerover + pointermove of one move no longer cancels the glide that was just started.
+- **Stale highlight on a separator**: the 0.8.72 rule kept the capsule lit on the last item for as long as the pointer rested inside the menu but not on an item. Now a 220ms dwell timer fades it (a crossing or short dwell still keeps the glide across separators); the timer is cleared on an item, and leaving the menu fades immediately.
+- **Verified** (local DSH Web 56037, real pointer events over the session context menu, sampling every 10ms): main → submenu (移动到工作区 → 微信): 26 glider samples over ~250ms, `translate` from (16,261) to (158,295), zero samples with two lit capsules; the same glide back; hovering a separator 220ms → capsule opacity 1 at 100ms, 0 at 500ms; Escape mid-glide → 0 `.ap-menuGlider` left, capsules removed.
+- **Build**: `node --check lib/client.js` and `scripts/selfcheck.mjs` pass at `package.json` / `BUILD = 0.9.3`.
+
+## 0.9.7–0.9.8 Streaming follow / back-to-start rework: DSH owns scrolling, the plugin only layers a visual cushion
+
+User request (m12854): delete the old implementation, redesign it without disturbing DSH defaults; where DSH default behaviour is replaced, design it so nothing conflicts; the last line of smooth streaming must sit where DSH natively puts it. Design: [STREAM-ENGINE-DESIGN.md](STREAM-ENGINE-DESIGN.md); test report: [TEST-REPORT-0.9.8.md](TEST-REPORT-0.9.8.md).
+
+- **Removed**: the old `createSmoother` (instance `scrollTop` interception + bottom padding + per-frame floor chase) and the whole session-restore chain (`rememberLeaving` / `armRestore` / `restoreStep` …; selfcheck `deadSymbols` keeps them dead). New `createStreamEngine` (:3943) + `createController` (:4494).
+- **Smooth follow** (pin + smooth): DSH keeps native `scrollTop` follow; the plugin layers a Web-Animations `translateY` exponential-decay cushion on `[data-chat-flow]` (`smoothMs` 40–600 ms, default 180) and an equal-and-opposite translate on `[data-chat-running]` so the running bar stays still. Cushion cap `maxLag` = min(28px, clientHeight×4%, gap×0.7), so the last line always stays above the running bar/composer. No `scrollTop` writes, no padding, no layout changes.
+- **Yielding**: wheel/touch/keydown (untrusted events ignored) → 600 ms quiet + detach; pointerdown in chat → 800 ms; width change (sidebar) → 600 ms + immediate transform clear; `data-input-fold` or a non-empty `data-chat-motion` → clear at once; `data-conversation-session` switch → 1200 ms quiet.
+- **End of turn** (pin): `quinticEase(t) = 6t⁵ − 15t⁴ + 10t³`, duration `clamp(260, 560, 240 + dist×0.08)` ms, target `pinTargetFor` (answer start / this turn's question); failed turns settle to the natural bottom; a 650 ms downward-only bounce guard follows the landing.
+- **0.9.8 fix**: while running, DSH puts `data-chat-motion="reveal"` on flow (not a UI fold); the old `isFoldMotionActive` treated any presence as fold motion, so every streaming turn was misclassified as fold motion and the visual cushion never started (live sample `fty = 0`). Now only non-empty `data-chat-motion` (collapse/reveal) counts as fold motion.
+- **Verified**: `scripts/selfcheck.mjs` 48 ok (38 static + 10 behaviour); live 0.9.8 short-answer stream `tyNZ=176 / 2303`, `maxTy=28px`; collapsing the sidebar mid-stream left 80/80 frames with `ty=0` and `top==max`; a 429-failed turn settled at the natural bottom (`top=max=14013`); a live 0.9.7 long answer ended at `top=194`, answer row 8 px below the top.

@@ -8,15 +8,17 @@
 
 ## 三种滚动模式
 
-- **回开头**：你本来就在底部等结果时，回答一结束就平滑滚回该轮答案的第一段。
-- **固定开头**：流式输出时把答案开头钉在视口顶部不跟随，内容超出窗口才显示箭头；点箭头平滑滚到底，若还没输出完就交回 DSH 继续跟随。
-- **关闭**：插件完全不接管滚动，回答区域按 DSH 默认规则跟随；回到底部箭头、时间线大纲等其它功能照常工作。
+- **回开头**：只要你没有主动滚离底部或用大纲/箭头跳转（切走会话不算打断），回答结束后就以五次缓动回到选定的「停靠位置」（答案开头或本轮问题），与是否开启「流式平滑跟尾」无关。
+- **固定开头**：流式输出时把选定的「停靠位置」钉在视口顶部；手动滚动离开、点大纲或点箭头后交还 DSH（本轮不再强行钉回）。
+- **DSH默认**：插件完全不接管滚动，回答区域按 DSH 默认规则跟随；回到底部箭头、时间线大纲等其它功能照常工作。
+
+（0.9.7 起）流式跟尾时 DSH 继续拥有 `scrollTop` 与排版，插件只在「回开头」模式下叠一层 `transform` 视觉缓冲（见文末 0.9.7–0.9.8 一节）；原来的「切走再切回」位置恢复与 `scrollTop` 接管实现已删除，完全交还 DSH。
 
 停靠位置可选「答案开头」或「本轮问题」；问题太长时自动调整落点，让问题结尾和答案开头同时可见。模型没额度、被中断等失败回合完全不跳转。
 
 ## 切走再切回
 
-会话切走再切回来时，插件会记住你离开时的阅读位置（包括回答落点落位后、流式途中被切走，以及你自己手动滚动或点大纲跳到的位置），以锚点行记录相对视口的阅读位置；切回时若该历史行尚未挂载（DSH 虚拟化分页），会先隐藏未就绪内容并自动点击 DSH 的「加载更早」分页，直到锚点行挂载再把精确位置落回，避免误跳到会话尾部。切回后只要出现任意滚轮/触摸手势，插件立刻放弃这次落位并把这个会话交还给你，之后再来回切换也不会重新拽回去。「关闭」模式下完全交还给 DSH。
+（0.9.7 起）会话切走再切回时的阅读位置恢复完全交给 DSH 原生：插件不再记录/还原位置、不再点击「加载更早」、也不再拦截切换过程。
 
 ## 会呼吸的箭头
 
@@ -466,7 +468,7 @@
 
 设置 → 滚动响应独立设置页，沿用 `Card` 组件 + `.ap-cardHead`/`.ap-cardTitle`/`.ap-cardDesc` 标题带与 16px 卡间距，卡片顺序与内容：
 
-1. **滚动与定位**（`secScroll`）：滚动模式 `mode`、停靠位置 `target`（仅「固定开头」显示）、流式平滑跟尾 `smooth` + 平滑时长 `smoothMs`（仅开启显示）。
+1. **滚动与定位**（`secScroll`）：滚动模式 `mode`（回开头 / 固定开头 / DSH默认）、停靠位置 `target`（回开头与固定开头共用）、流式平滑跟尾 `smooth` + 平滑时长 `smoothMs`（仅开启显示，仅作用于「回开头」流式跟尾）。
 2. **液态玻璃外观**（`secGlass`）：箭头样式 `style`、箭头玻璃浓度 `arrowAlpha`（仅液态玻璃）、卡片样式 `outlineStyle`、大纲玻璃浓度 `outlineAlpha`（仅大纲+液态玻璃）、DSH 工作区液态玻璃效果 `uiCapsule`、胶囊透明度 `capsuleAlpha`（仅 `uiCapsule` 开）、输入框蓝色焦点环 `focusRing`。
 3. **时间线大纲**（`secOutline`）：时间线标题大纲 `outline`、卡片文字颜色 `outlineTextColor`、大纲滚动时长 `outlineScrollMs`、首次悬停等待 `outlineHoverDelay`、胶囊出现方式 `pillReveal`、移开后恢复延迟 `pillLeaveMs`、大纲消失方式 `outlineClose`、离开后消失延迟 `outlineLeaveMs`。
 4. **箭头动画**（`secArrowAnim`）：出现动画 `anim`（位移淡入 / 原地渐隐 / 直接出现）、位移动画时长 `moveMs` 或渐隐动画时长 `fadeMs`（按选择二选一）、箭头滚动时长 `returnMs`。
@@ -551,3 +553,23 @@
 - **修复（云朵模式）**：目标在 `button.JZLxKW_primary` 内的变动（svg 被换、`data-sending` 翻转）现在在 MutationObserver 里同步 `scan()`，赶在绘制之前设好旗标；`[data-ap-sending="true"] > svg` 去掉过渡（`opacity:0; transition:none`），宿主图标不再露出；云朵（`::after`）仍用 .22s 淡入，发送结束后箭头按基础过渡淡回。`animateToSending` 不再跑 anime 时间线，只清理残留的内联 svg 样式（完成时的绿色光晕不变）。
 - **圆角矩形模式**：`html[data-ap-sendicon="square"]` 覆盖 `> svg{opacity:1}` 与 `::after{opacity:0}`，并关闭自定义的发送光效（按钮 `animation:none`、`::before{opacity:0;animation:none}`），只保留 DSH 原生图标；完成光晕不变。
 - **构建**：`node --check lib/client.js` 与 `scripts/selfcheck.mjs` 在 `package.json` / `BUILD = 0.9.1` 下通过。
+
+## 0.9.3 菜单高亮：跨菜单只有一颗胶囊滑过去；停在分隔线上会淡出
+
+用户反馈（m09863 / m09877）：菜单胶囊在菜单之间切换时没有在同一个区域里流畅，能看到一点残影——让检查是不是看错了。
+
+- **跨菜单的残影**：进入另一层菜单（例如「移动到工作区」→ 它的子菜单）时，旧胶囊用 140ms 淡出、新胶囊同时淡入——两个条目同时亮着；新条目的胶囊也是在原地淡入，而不是滑过去。`createMenuCapsules` 现在交给 `document.body` 上的一个固定副本（`.ap-menuGlider`，`position:fixed`，`z-index:2147483000`）：先以 `transition:none` 停在旧胶囊的矩形上，一次 reflow 提交后，再用和单菜单内相同的 220ms `cubic-bezier(.4,.5,.2,.9)` 把 `translate` / 宽度滑到新条目的矩形。旧胶囊立即隐藏（`fade(true)`）；落地时（250ms 定时器）接收方 zone 的 `appearAt()` 在精确矩形上以 `opacity:1` 接管，不再淡入。同一次移动的 pointerover + pointermove 也不会再把刚启动的滑行取消。
+- **分隔线上的残留高亮**：0.8.72 的规则在指针停在菜单内但不在条目上（分隔线 / padding）时，一直把胶囊亮在上一项。现在加了 220ms 停留计时器，到时淡出（快穿或短暂停留仍保留跨分隔线滑行）；指针落回条目时清除计时器，离开菜单仍立即淡出。
+- **实测**（本地 DSH Web 56037，真实指针事件操作会话右键菜单，每 10ms 采样）：主菜单 → 子菜单（移动到工作区 → 微信）：约 250ms 内 26 个 glider 样本，`translate` 从 (16,261) 到 (158,295)，全程 0 个样本出现两颗普通胶囊同时亮；反向滑回同样成立；指针在分隔线停 220ms → 100ms 时透明度 1、500ms 时 0；滑行中按 Escape → 剩余 `.ap-menuGlider` 为 0、胶囊全部移除。
+- **构建**：`node --check lib/client.js` 与 `scripts/selfcheck.mjs` 在 `package.json` / `BUILD = 0.9.3` 下通过。
+
+## 0.9.7–0.9.8 流式跟尾 / 回开头重构：DSH 拥有滚动，插件只叠视觉缓冲
+
+用户要求（m12854）：删掉旧实现，重新设计，不干扰 DSH 默认；需要替换 DSH 默认功能的地方设计好不冲突；平滑输出的最后一行位置和 DSH 默认保持一致。设计文档 [STREAM-ENGINE-DESIGN.md](STREAM-ENGINE-DESIGN.md)，测试报告 [TEST-REPORT-0.9.8.md](TEST-REPORT-0.9.8.md)。
+
+- **删除**：旧 `createSmoother`（实例 `scrollTop` 拦截 + 底部 padding + 每帧追 floor）和整条会话恢复链（`rememberLeaving` / `armRestore` / `restoreStep` 等，selfcheck 的 `deadSymbols` 防止复活）。新 `createStreamEngine`（:3943）+ `createController`（:4494）。
+- **平滑跟尾**（pin + smooth）：DSH 原生 `scrollTop` 跟尾不变；插件给 `[data-chat-flow]` 叠 WAAPI `translateY` 指数衰减缓冲（`smoothMs` 40–600ms，默认 180），`[data-chat-running]` 等量反向以保持状态条静止；缓冲上限 `maxLag` = min(28px, clientHeight×4%, 末行到状态条空隙×0.7)，最后一行始终在状态条 / 输入框上方。不写 `scrollTop`、不改 padding、不改任何布局。
+- **让位**：wheel/touch/keydown（非 `isTrusted` 忽略）→ 600ms quiet + detach；聊天区 pointerdown → 800ms；宽度变化（侧栏开合）→ 600ms + 立刻清 transform；`data-input-fold` 或非空 `data-chat-motion` → 立刻清；`data-conversation-session` 切换 → 1200ms 静默。
+- **结束回开头**（pin）：`quinticEase(t) = 6t⁵ - 15t⁴ + 10t³`，时长 `clamp(260, 560, 240 + dist×0.08)` ms，目标 `pinTargetFor`（答案开头 / 本轮问题）；失败回合落到自然底部；落点后 `STREAM_PIN_GUARD_MS = 650` 的向下反弹守卫。
+- **0.9.8 修复**：running 时 DSH 在 flow 上带 `data-chat-motion="reveal"`（不是 UI 折叠），旧 `isFoldMotionActive` 只看属性存在与否，把每个流式回合都误判为折叠运动，导致视觉缓冲从不启动（真实采样 `fty = 0`）。现在只有非空的 `data-chat-motion`（collapse/reveal）才当折叠运动。
+- **验证**：`scripts/selfcheck.mjs` 48 项通过（静态 38 + 行为 10）；0.9.8 真实短答流式 `tyNZ=176 / 2303`、`maxTy=28px`；流式中「收起侧边栏」后 80/80 帧 `ty=0` 且 `top==max`；429 失败回合停在自然底部（`top=max=14013`）；0.9.7 真实长答结束 `top=194`，答案行距顶 8px。
